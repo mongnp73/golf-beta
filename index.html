@@ -54,7 +54,7 @@ body.fit.many .pls .ctl .sc{font-size:clamp(22px,3.4dvh,32px)!important;font-wei
 <div id="splash" style="position:fixed;inset:0;z-index:50;background:#0f5132;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s;font-family:Prompt,system-ui,sans-serif;text-align:center;padding:24px">
 <svg viewBox="0 0 34 40" style="width:96px;height:112px"><rect x="6" y="2" width="2.5" height="36" fill="#fff"/><path d="M8.5 3 L30 9 L8.5 15Z" fill="#ffd23f"/><ellipse cx="7" cy="38" rx="7" ry="2" fill="#0007"/></svg>
 <div style="font-size:30px;font-weight:700;line-height:1.25">สกอร์กอล์ฟ<br>กับเพื่อน</div>
-<div style="font-size:18px;font-weight:600;background:#ffffff26;border-radius:999px;padding:4px 16px">เวอร์ชัน <b id="spvn">4.2-beta</b></div>
+<div style="font-size:18px;font-weight:600;background:#ffffff26;border-radius:999px;padding:4px 16px">เวอร์ชัน <b id="spvn">4.3-beta</b></div>
 <div style="position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));font-size:16px;opacity:.9;line-height:1.5">พัฒนาโดย <b>Rerk Yanil</b><br>© 2026</div>
 </div>
 <script>window.addEventListener('error',function(e){try{var d=document.getElementById('errbox')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'errbox'}));d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:9999;background:#b3261e;color:#fff;padding:10px 12px;border-radius:10px;font:13px/1.4 sans-serif;white-space:pre-wrap';d.textContent='⚠️ แอปมีข้อผิดพลาด (แคปหน้าจอนี้ส่งให้ผู้พัฒนา)\n'+(e.message||'')+'\n'+(e.filename||'').split('/').pop()+':'+(e.lineno||'')}catch(_){}});</script>
@@ -448,7 +448,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='4.2-beta';const APPV='20261214061439';let updShown=false;
+const APPN='4.3-beta';const APPV='20261214080710';let updShown=false;
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
   d.querySelector('.x').onclick=()=>d.remove();d.querySelector('.go').onclick=()=>goUpd(j.v)}).catch(()=>{})}
@@ -685,7 +685,7 @@ function inDlg(title,val,ok){$('dlg').innerHTML=`<div class="dlg"><div class="ca
   const go=()=>{const v=$('dlgi').value.trim();if(!v){toast('ใส่ชื่อก่อน');return}$('dlg').innerHTML='';ok(v)};$('no').onclick=()=>$('dlg').innerHTML='';$('yes').onclick=go;$('dlgi').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>{const x=$('dlgi');if(x){x.focus();x.select()}},50)}
 function ask2(msg,yes,ok,swap){$('dlg').innerHTML=`<div class="dlg"><div class="card"><p>${msg}</p><div class="btns">${swap?`<button class="dng" id="yes">${yes}</button><button class="sec" id="no">ยกเลิก</button>`:`<button class="sec" id="no">ยกเลิก</button><button class="dng" id="yes">${yes}</button>`}</div></div></div>`;
   $('no').onclick=()=>$('dlg').innerHTML='';$('yes').onclick=()=>{$('dlg').innerHTML='';ok()}}
-function undoBar(t,fn){document.querySelectorAll('.ubar').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast ubar';d.innerHTML=`<span>${t}</span><button>เลิกทำ</button>`;document.body.appendChild(d);const tm=setTimeout(()=>d.remove(),10000);d.querySelector('button').onclick=()=>{clearTimeout(tm);d.remove();fn()}}
+function undoBar(t,fn){document.querySelectorAll('.ubar').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast ubar';d.innerHTML=`<span>${t}</span><button>เลิกทำ <b>10</b></button>`;document.body.appendChild(d);let n=10;const bb=d.querySelector('button b'),iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);d.remove()}else bb.textContent=n},1000);d.querySelector('button').onclick=()=>{clearInterval(iv);d.remove();fn()}}
 function grpApply(g){S.players=cl(g.players);S.bet=cl(g.bet);S.pair=cl(g.pair||{});S.sc=[];S.cur=S.start||0;fix();saveS();cset('sc',null);render()}
 function grpLoad(i){const g=G[i];if(!g)return;const go=()=>{grpApply(g);toast('โหลดก๊วน "'+g.name+'" แล้ว')};
   if(hasSc())ask2('รอบนี้มีสกอร์อยู่แล้ว ถ้าโหลดก๊วน "'+esc(g.name)+'" ผู้เล่น สกอร์ และเดิมพันของรอบนี้จะถูกแทนที่',  'โหลดเลย',go);else go()}
