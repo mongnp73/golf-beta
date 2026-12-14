@@ -1,0 +1,16 @@
+{
+  "name": "สกอร์กอล์ฟ BETA (ทดสอบ)",
+  "short_name": "กอล์ฟ BETA",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#0f5132",
+  "theme_color": "#e8730c",
+  "lang": "th",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
