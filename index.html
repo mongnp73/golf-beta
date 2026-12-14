@@ -406,9 +406,9 @@ function fromCloud(g,scOnly){if(!g)return;
     S.players=list(g.players).map(p=>({id:p.id,n:p.n,h:0}));S.bet=Object.assign({on:true,amt:20,b:2,e:4},g.bet||{});S.pair=g.pair||{}}
   S.sc=S.players.map(p=>{const o=(g.sc&&g.sc[p.id])||{};return Array.from({length:18},(_,j)=>o['h'+j]??null)})}
 let pend=null;
-function saveS(){save(K,S);clearTimeout(saveS.st);saveS.st=setTimeout(()=>{try{stRound()}catch(e){}},1500);if(!canW())return;clearTimeout(pend);pend=setTimeout(()=>{pend=null;gref().update(toCloud(false)).catch(werr)},400)}
+function saveS(){save(K,S);clearTimeout(saveS.dp);saveS.dp=setTimeout(donePrompt,400);clearTimeout(saveS.st);saveS.st=setTimeout(()=>{try{stRound()}catch(e){}},1500);if(!canW())return;clearTimeout(pend);pend=setTimeout(()=>{pend=null;gref().update(toCloud(false)).catch(werr)},400)}
 function cset(path,val){if(!canW())return;path=path.replace(/\/(\d+)$/,'/h$1');gref().child(path).set(val==null?null:val).catch(werr)}
-function cupd(u){if(!canW())return;const o={};for(const k in u)o[k.replace(/\/(\d+)$/,'/h$1')]=u[k];if(Object.keys(o).length)gref().update(o).catch(werr)}
+function cupd(u){clearTimeout(saveS.dp);saveS.dp=setTimeout(donePrompt,400);if(!canW())return;const o={};for(const k in u)o[k.replace(/\/(\d+)$/,'/h$1')]=u[k];if(Object.keys(o).length)gref().update(o).catch(werr)}
 function busy(t){$('dlg').innerHTML=t?`<div class="dlg"><div class="card"><p>${t}</p></div></div>`:''}
 async function createRound(){try{busy('กำลังสร้างรอบออนไลน์…');await loadFB();const uid=await signIn();
   const v=rnd(12),e=rnd(12),o=rnd(12);
@@ -448,7 +448,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='4.2-beta';const APPV='20261214054409';let updShown=false;
+const APPN='4.2-beta';const APPV='20261214061439';let updShown=false;
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
   d.querySelector('.x').onclick=()=>d.remove();d.querySelector('.go').onclick=()=>goUpd(j.v)}).catch(()=>{})}
@@ -744,6 +744,12 @@ async function stShow(){busy('กำลังโหลดสถิติ…');tr
   $('dlg').innerHTML=`<div class="dlg"><div class="card" style="text-align:center"><h3>📊 สถิติการใช้งาน</h3><div class="stg"><div><b>${n(d).toLocaleString('th-TH')}</b><span>เครื่องที่ใช้แอป</span></div><div><b>${n(r).toLocaleString('th-TH')}</b><span>รอบที่ออกรอบสำเร็จ</span></div></div><p class="mute" style="font-size:13px;margin:10px 0 14px">นับเครื่องละครั้ง · รอบออนไลน์ที่ช่วยกันกรอกนับเป็น 1 รอบ · ไม่มีชื่อหรือสกอร์</p>${DEV()?'<p style="font-size:13px;margin:0 0 10px">🔧 เครื่องนี้อยู่ในโหมดผู้พัฒนา ไม่ถูกนับ</p>':''}<button class="pri" id="no" style="width:100%">ปิด</button></div></div>`;$('no').onclick=()=>$('dlg').innerHTML=''}
   catch(e){busy('');toast('โหลดสถิติไม่ได้ ('+(e&&e.code||e)+')')}}
 let devTap=0,devT=0;function devToggle(){const t=Date.now();if(t-devT>2500)devTap=0;devT=t;if(++devTap<7)return;devTap=0;const on=!DEV();localStorage.setItem('golfBeta.dev',on?'1':'0');toast(on?'🔧 โหมดผู้พัฒนา: เครื่องนี้ไม่ถูกนับสถิติ':'ปิดโหมดผู้พัฒนาแล้ว เครื่องนี้ถูกนับตามปกติ');render()}
+function donePrompt(){try{if(RO||S.dp||V!=='play')return;const hx=HX();if(!hx.every(j=>S.players.every((p,i)=>S.sc[i]&&S.sc[i][j]!=null)))return;S.dp=1;save(K,S);
+  const r=stats().filter(x=>x.pl).sort((a,b)=>a.g-b.g),own=MODE!=='edit'||OWNER;
+  $('dlg').innerHTML=`<div class="dlg"><div class="card" style="text-align:center"><h3>🏁 ครบ ${hx.length} หลุมแล้ว</h3><p style="margin:0 0 12px">${r.map((x,k)=>(k?'':'🏆 ')+esc(x.n)+' <b>'+x.g+'</b>').join(' · ')}</p>
+  ${own?`<button class="pri" id="dpS" style="width:100%;margin-bottom:8px">${MODE==='edit'?'จบรอบ (ล็อกสกอร์)':'บันทึกรอบ (จบรอบ)'}</button>`:''}<button class="sec" id="dpB" style="width:100%;margin-bottom:8px">ดูอันดับ / เงินก่อน</button><button class="sec" id="no" style="width:100%">${own?'ยังไม่จบ แก้สกอร์ต่อ':'ปิด'}</button></div></div>`;
+  $('no').onclick=()=>$('dlg').innerHTML='';$('dpB').onclick=()=>{$('dlg').innerHTML='';show('board')};
+  if(own)$('dpS').onclick=()=>{$('dlg').innerHTML='';show('board');setTimeout(()=>{const f=$('finish');if(f){f.click();setTimeout(()=>{const y=$('yes');if(y)y.click()},50)}},100)}}catch(e){}}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
 async function goFull(){try{if(document.fullscreenElement){noAutoFS=true;await document.exitFullscreen();return}noAutoFS=false;
   const el=document.documentElement;if(!el.requestFullscreen)throw 0;await el.requestFullscreen({navigationUI:'hide'});
@@ -761,7 +767,7 @@ if(e.target.closest('#hf')){HALF=(HALF??(S.cur<9?0:1))?0:1;render();return}const
   render()};
 $('v-board').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m){S.mode=b.dataset.m;render()}
   if(b.id==='finish'&&MODE==='edit'){ask(OWNER?'จบรอบและล็อกสกอร์? หลังล็อก ทุกคนยังดูได้แต่แก้ไม่ได้ และรอบนี้จะถูกเก็บในประวัติ':'เฉพาะคนที่สร้างรอบเท่านั้นที่ล็อกรอบได้ กดตกลงเพื่อเก็บสกอร์ตอนนี้ไว้ในประวัติของเครื่องนี้',()=>{H.unshift(JSON.parse(JSON.stringify(S)));save(KH,H);if(OWNER)db.ref('rounds/'+RID.v+'/locked').set(true).then(()=>toast('ล็อกรอบแล้ว')).catch(()=>toast('ล็อกไม่สำเร็จ'))});return}
-  if(b.id==='finish')ask('บันทึกรอบนี้ลงประวัติ แล้วเริ่มรอบใหม่ด้วยผู้เล่นชุดเดิม?',()=>{stRound(1);H.unshift(JSON.parse(JSON.stringify(S)));save(KH,H);const keep={course:S.course,par:S.par,si:S.si,holes:S.holes,h0:S.h0||0,start:S.start||0,players:S.players,mode:S.mode,bet:S.bet,pair:S.pair};S=Object.assign(fresh(),keep,{sc:[]});fix();show('hist')})};
+  if(b.id==='finish')ask('บันทึกรอบนี้ลงประวัติ แล้วเริ่มรอบใหม่ด้วยผู้เล่นชุดเดิม?',()=>{try{stRound(1)}catch(e){}H.unshift(JSON.parse(JSON.stringify(S)));save(KH,H);const keep={course:S.course,par:S.par,si:S.si,holes:S.holes,h0:S.h0||0,start:S.start||0,players:S.players,mode:S.mode,bet:S.bet,pair:S.pair};S=Object.assign(fresh(),keep,{sc:[]});fix();show('hist')})};
 var H_oninput=e=>{const t=e.target,d=t.dataset;
   if(t.id==='course')S.course=t.value;else if(t.id==='date')S.date=t.value;
   else if(d.pn!=null){}else if(d.ph!=null)S.players[+d.ph].h=Math.max(0,Math.min(54,+t.value||0));
