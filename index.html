@@ -458,7 +458,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='4.4-beta';const APPV='20261215012526';let updShown=false;
+const APPN='4.4-beta';const APPV='20261215012852';let updShown=false;
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
   d.querySelector('.x').onclick=()=>d.remove();d.querySelector('.go').onclick=()=>goUpd(j.v)}).catch(()=>{})}
@@ -534,6 +534,7 @@ function money(st){st=st||S;const n=st.players.length,net=Array(n).fill(0),pr=[]
         for(let k=0;k<(tm.two?2:1);k++){if(a[k]===b[k])continue;const w=a[k]<b[k],m=mult(st,w?a[k]:b[k],st.par[j]);tm.v+=u*m*(w?1:-1);if(w)tm.wa++;else tm.wb++}}
       tm.A.forEach(i=>tm.net[i]=tm.v/tm.A.length);tm.B.forEach(i=>tm.net[i]=-tm.v/tm.B.length);for(let i=0;i<n;i++)net[i]+=tm.net[i]}}
   return{net,pr,pn,sk,tm}}
+const TN=(b,k)=>(b&&b['tn'+k]||'').trim()||'ทีม '+k;
 const BON=st=>!!(st.bet&&(st.bet.on||st.bet.sk||st.bet.tm));
 const BLAB=b=>[b.on?'รายคู่ '+b.amt:'',b.sk?'Skins '+(b.ska??b.amt):'',b.tm?'ทีม '+(b.tma??b.amt):''].filter(Boolean).join(' · ');
 const baht=v=>(v>0?'+':'')+(Math.round(v*100)/100).toLocaleString('th-TH')+' point';
@@ -578,8 +579,8 @@ function rMoney(){const M=money(),P=S.players;
   const K=[S.bet.on,S.bet.sk,S.bet.tm].filter(Boolean).length,NC=t=>`<div class="card"><h2>${t}</h2><div class="net">${P.map((p,i)=>`<div>${esc(p.n)}<b class="${M.net[i]>0?'pos':M.net[i]<0?'neg':''}">${baht(M.net[i])}</b></div>`).join('')}</div></div>`;
   $('v-money').innerHTML=`${K===1&&S.bet.on?NC('รายคู่ · ยอดต่อคน'):''}
   ${M.tm.on?(()=>{const T=M.tm,nm=I=>I.map(i=>esc(P[i].n)).join(', ')||'-';return `<div class="card"><h2>ทีม · หลุมละ ${S.bet.tma??S.bet.amt} point</h2><p class="mute" style="margin-top:0">${T.two?'Best 1 + Best 2':'Best 1'} · เบอร์ดี้ ×${S.bet.b} · อีเกิ้ล ×${S.bet.e}</p>
-  ${T.A.length&&T.B.length?`${[['A',T.A,T.v],['B',T.B,-T.v]].map(([k,I,v])=>`<div class="tmres"><div><b>ทีม ${k}</b><small>${nm(I)}</small></div><div class="${v>0?'pos':v<0?'neg':''}"><b>${baht(+v.toFixed(2))}</b><small>คนละ ${baht(+(v/I.length).toFixed(2))}</small></div></div>`).join('')}
-  <p class="mute" style="margin:8px 0 0">ชนะ ${T.wa}–${T.wb} แต้ม · ${T.v>0?`B ➜ A <b>${+T.v.toFixed(2)}</b> point`:T.v<0?`A ➜ B <b>${+(-T.v).toFixed(2)}</b> point`:'เสมอ'}</p>`:'<p class="mute">ยังแบ่งทีมไม่ครบ · ไปที่แท็บ ตั้งค่าเดิมพัน</p>'}</div>`})():''}
+  ${T.A.length&&T.B.length?`${[['A',T.A,T.v],['B',T.B,-T.v]].map(([k,I,v])=>`<div class="tmres"><div><b>${esc(TN(S.bet,k))}</b><small>${nm(I)}</small></div><div class="${v>0?'pos':v<0?'neg':''}"><b>${baht(+v.toFixed(2))}</b><small>คนละ ${baht(+(v/I.length).toFixed(2))}</small></div></div>`).join('')}
+  <p class="mute" style="margin:8px 0 0">ชนะ ${T.wa}–${T.wb} แต้ม · ${T.v>0?`${esc(TN(S.bet,'B'))} ➜ ${esc(TN(S.bet,'A'))} <b>${+T.v.toFixed(2)}</b> point`:T.v<0?`${esc(TN(S.bet,'A'))} ➜ ${esc(TN(S.bet,'B'))} <b>${+(-T.v).toFixed(2)}</b> point`:'เสมอ'}</p>`:'<p class="mute">ยังแบ่งทีมไม่ครบ · ไปที่แท็บ ตั้งค่าเดิมพัน</p>'}</div>`})():''}
   ${M.sk.on?`<div class="card"><h2>Skins${S.bet.skh?' (มีแต้มต่อ)':''} · ${S.bet.ska??S.bet.amt} point/skin</h2><div class="net">${P.map((p,i)=>`<div>${esc(p.n)} <span class="mute">${M.sk.w[i]} skin</span><b class="${M.sk.net[i]>0?'pos':M.sk.net[i]<0?'neg':''}">${baht(M.sk.net[i])}</b></div>`).join('')}</div>${M.sk.log.some(x=>x.w>=0)?`<div class="sklog"><div class="mute">skin แตกที่หลุม</div>${M.sk.log.map((x,k)=>x.w<0?'':`<div><span class="skh">หลุม ${x.j+1}</span><span>${esc(P[x.w].n)}</span><b>${x.c} skin</b><small>${[x.r!==x.v?`สกอร์ ${x.r} → ${+x.v.toFixed(1)}`:'',x.c>1?`ทบ หลุม ${M.sk.log[k-x.c+1].j+1}–${x.j+1}`:''].filter(Boolean).join(' · ')}</small></div>`).join('')}</div>`:''}${M.sk.carry?`<p class="mute" style="margin:8px 0 0">ทบค้างอยู่ ${M.sk.carry} skin</p>`:''}</div>`:''}
   ${S.bet.on?`<div class="card"><h2>รายคู่ · หลุมละ ${S.bet.amt} point</h2><p class="mute" style="margin-top:0">เบอร์ดี้ ×${S.bet.b} · อีเกิ้ล ×${S.bet.e} · เสมอไม่มีใครได้</p>${M.pr.map(x=>{const A=esc(P[x.a].n),B=esc(P[x.b].n),p=x.p;
     const who=x.v>0?`${B} ➜ ${A} <b>${x.v}</b> point`:x.v<0?`${A} ➜ ${B} <b>${-x.v}</b> point`:'เสมอ';
@@ -614,7 +615,8 @@ function betCards(){return `<div class="card"><h2>กติกาเดิมพ
   <div class="card"><label class="chk"><input type="checkbox" id="tmon"${S.bet.tm?' checked':''}> <b>ทีม (Best ball)</b></label>
   ${S.bet.tm?`<div class="pars" style="grid-template-columns:repeat(2,minmax(0,1fr))"><label>point/หลุม<input id="tma" type="number" inputmode="numeric" min="0" step="10" value="${S.bet.tma??S.bet.amt}"></label>
   <label>นับ<select id="tb2"><option value="0"${S.bet.tb2?'':' selected'}>Best 1</option><option value="1"${S.bet.tb2?' selected':''}>Best 1 + Best 2</option></select></label></div>
-  <p class="mute" style="margin:8px 0 4px">แตะเลือกทีมของแต่ละคน (1 คน vs ที่เหลือ = รุม)</p>
+  <div class="pars" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px"><label>ชื่อทีม A<input id="tnA" maxlength="24" value="${esc(S.bet.tnA||'')}" placeholder="ทีม A"></label><label>ชื่อทีม B<input id="tnB" maxlength="24" value="${esc(S.bet.tnB||'')}" placeholder="ทีม B"></label></div>
+  <p class="mute" style="margin:8px 0 4px">แตะเลือกทีมของแต่ละคน (1 คน vs ที่เหลือ = รุม) · ตั้งชื่อทีมได้ เช่น ชื่อหน่วยงาน</p>
   ${S.players.map((p,i)=>{const a=(S.bet.tA||[]).includes(p.id);return `<div class="tmrow"><span>${esc(p.n)}</span><div class="tmseg"><button data-tm="${i}" data-t="A" class="${a?'on':''}">A</button><button data-tm="${i}" data-t="B" class="${a?'':'on'}">B</button></div></div>`}).join('')}`:''}
   <p class="mute">ทุกหลุม เทียบสกอร์ดีที่สุดของแต่ละทีม (Best 1) ทีมที่ต่ำกว่าได้ 1 แต้ม · เลือก Best 1 + Best 2 จะเทียบสกอร์ดีอันดับ 2 อีก 1 แต้ม (ชนะ 1 แพ้ 1 = เสมอ) · เบอร์ดี้/อีเกิ้ลใช้ตัวคูณเดียวกับรายคู่ · ทีมที่แพ้ ➜ ทีมที่ชนะ แล้วหารเฉลี่ยตามจำนวนคนในทีม · Best 2 ใช้ได้เมื่อทั้งสองทีมมี 2 คนขึ้นไป</p></div>
   ${S.bet.on?`<div class="card"><h2>แต้มต่อรายคู่</h2><p class="mute" style="margin:0 0 6px">ใช้กับกติการายคู่เท่านั้น</p><p class="mute" style="margin-top:0">หักสกอร์คนรับต่อทุกหลุมตามประเภทหลุม เช่น P4 = 2 คือหัก 2 สโตรกทุกหลุม Par 4 · ใส่ .5 = ห้ามเสมอ ถ้าเท่ากันคนให้ต่อแพ้</p>
@@ -818,7 +820,7 @@ $('v-board').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.da
 var H_oninput=e=>{const t=e.target,d=t.dataset;
   if(t.id==='course')S.course=t.value;else if(t.id==='date')S.date=t.value;
   else if(d.pn!=null){}else if(d.ph!=null)S.players[+d.ph].h=Math.max(0,Math.min(54,+t.value||0));
-  else if(t.id==='bamt')S.bet.amt=Math.max(0,+t.value||0);else if(t.id==='bb')S.bet.b=Math.max(1,+t.value||1);else if(t.id==='be')S.bet.e=Math.max(1,+t.value||1);else if(t.id==='ska')S.bet.ska=Math.max(0,+t.value||0);else if(t.id==='tma')S.bet.tma=Math.max(0,+t.value||0);else if(d.skv!=null){const id=S.players[+d.skv].id;S.bet.skv=S.bet.skv||{};const a=(S.bet.skv[id]||[0,0,0]).slice();a[+d.sx]=Math.max(0,+t.value||0);S.bet.skv[id]=a}
+  else if(t.id==='bamt')S.bet.amt=Math.max(0,+t.value||0);else if(t.id==='bb')S.bet.b=Math.max(1,+t.value||1);else if(t.id==='be')S.bet.e=Math.max(1,+t.value||1);else if(t.id==='ska')S.bet.ska=Math.max(0,+t.value||0);else if(t.id==='tnA'||t.id==='tnB')S.bet[t.id]=t.value;else if(t.id==='tma')S.bet.tma=Math.max(0,+t.value||0);else if(d.skv!=null){const id=S.players[+d.skv].id;S.bet.skv=S.bet.skv||{};const a=(S.bet.skv[id]||[0,0,0]).slice();a[+d.sx]=Math.max(0,+t.value||0);S.bet.skv[id]=a}
   else if(d.pv!=null){setPair(d.pv,null,+d.px,Math.max(0,+t.value||0))}
   else if(t.id==='cq'){cres();return}
   else if(d.par!=null&&+t.value){S.par[+d.par]=+t.value;ckR()}else if(d.si!=null&&+t.value){S.si[+d.si]=+t.value;ckR()}
