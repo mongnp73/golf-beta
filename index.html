@@ -59,6 +59,7 @@ body.fit.many .pls .ctl .sc{font-size:clamp(22px,3.4dvh,32px)!important;font-wei
 @keyframes fshin{from{opacity:0;transform:translate(-50%,-8px)}}
 .sklog{margin-top:12px;border-top:1px solid #e5e5e5;padding-top:8px}.sklog>div:not(.mute){display:grid;grid-template-columns:64px minmax(0,1fr) auto;column-gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px dashed #eee}.sklog span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.skh{font-weight:700;color:var(--g)}.sklog b{color:var(--g)}.sklog small{grid-column:2/4;color:var(--mute);font-size:12px}.sklog small:empty{display:none}
 .skhr{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,58px);gap:6px;align-items:end;padding:4px 0}.skhr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center}.skhh i{font-style:normal;font-size:12px;color:var(--mute);text-align:center}.skhr label{font-size:12px;color:var(--mute);text-align:center}.skhr input{width:100%;text-align:center;padding:6px 2px}
+.fsn.fsm{align-items:center;padding-top:0}.fsl{border:0;border-top:1px solid #e5e5e5;margin:14px 0 12px}.fsb{display:flex;gap:8px;margin:4px 0 12px}.fsb button{flex:1;min-height:46px}.fsr8{width:34px;height:34px}.fsr8 svg{width:34px;height:34px}.fsr8 span{font-size:13px}.fsr8 .fsp{animation-duration:8s}
 </style>
 </head>
 <body><div style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nb,62px) + 4px);z-index:99;background:#e8730c;color:#fff;font:700 12px sans-serif;padding:3px 8px;border-radius:999px;pointer-events:none;opacity:.92">🧪 BETA ทดสอบ</div>
@@ -458,7 +459,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='4.4-beta';const APPV='20261215012852';let updShown=false;
+const APPN='4.4-beta';const APPV='20261215013512';let updShown=false;
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
   d.querySelector('.x').onclick=()=>d.remove();d.querySelector('.go').onclick=()=>goUpd(j.v)}).catch(()=>{})}
@@ -795,6 +796,10 @@ function fitName(){const e=$('cn');if(!e)return;e.style.fontSize='';let f=parseF
 addEventListener('resize',()=>fitName());
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
 function fsHint(){if(STANDALONE()||document.fullscreenElement||IN_LINE||IOS||!document.documentElement.requestFullscreen)return;
+  let k=0;try{k=+localStorage.getItem('golfBeta.fsHintN')||0;localStorage.setItem('golfBeta.fsHintN',k+1)}catch(e){}
+  if(k<3){const o=document.createElement('div');o.className='fsn fsm';o.innerHTML=`<div class="fsc"><div class="fsi">⛶</div><b>แตะชื่อสนามเพื่อเปิดโหมดเต็มจอ</b><hr class="fsl"><p style="margin:0 0 4px"><b style="font-size:16px;color:#222">📲 อยากเต็มจอตลอดเวลา</b><br><small style="color:#888">Android + Chrome</small></p><p>ติดตั้งเป็นแอป: แตะ <b style="font-size:inherit;color:#222">⋮</b> มุมขวาบน › <b style="font-size:inherit;color:#222;white-space:nowrap">เพิ่มลงในหน้าจอหลัก</b> หรือ <b style="font-size:inherit;color:#222">ติดตั้งแอป</b></p><div class="fsb">${instEv?'<button class="pri" id="fsi1">ติดตั้งเลย</button>':''}<button class="sec" id="fsok">เข้าใจแล้ว</button></div><div class="fsr fsr8"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/><circle class="fsp" cx="18" cy="18" r="16"/></svg><span>8</span></div></div>`;
+    document.body.appendChild(o);let t=8;const sp=o.querySelector('.fsr span'),done=()=>{clearInterval(iv);o.classList.add('out');setTimeout(()=>o.remove(),250)},iv=setInterval(()=>{t--;sp.textContent=t;if(t<=0)done()},1000);
+    o.onclick=e=>{if(e.target.id==='fsi1'&&instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null})}if(e.target===o||e.target.closest('button'))done()};document.addEventListener('fullscreenchange',done,{once:true});return}
   const h=document.querySelector('header'),o=document.createElement('div');o.className='fsh';o.innerHTML='<span>⛶</span>แตะชื่อสนามเพื่อเปิดโหมดเต็มจอ';o.style.top=(h?h.getBoundingClientRect().bottom:80)+8+'px';
   document.body.appendChild(o);const done=()=>{o.classList.add('out');setTimeout(()=>o.remove(),300)};o.onclick=done;setTimeout(done,4500);document.addEventListener('fullscreenchange',done,{once:true})}
 setTimeout(fsHint,document.getElementById('splash')?2800:900);
