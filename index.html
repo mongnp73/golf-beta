@@ -54,6 +54,9 @@ body.fit.many .pls .ctl .sc{font-size:clamp(22px,3.4dvh,32px)!important;font-wei
 .fsr{position:relative;width:52px;height:52px;margin:0 auto 6px}.fsr svg{width:52px;height:52px;transform:rotate(-90deg)}.fsr circle{fill:none;stroke:#e5efe8;stroke-width:3.5}.fsr .fsp{stroke:#1a6b3c;stroke-dasharray:100.5;stroke-dashoffset:0;stroke-linecap:round;animation:fsc 5s linear forwards}.fsr span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
 @keyframes fsc{to{stroke-dashoffset:100.5}}@keyframes fsin{from{opacity:0}}
 .tmres{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--g2);margin-top:8px}.tmres>div{min-width:0}.tmres>div:last-child{text-align:right;flex:none}.tmres b{display:block;font-size:20px}.tmres small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.fsh{position:fixed;left:50%;transform:translateX(-50%);z-index:60;background:#fff;color:var(--g);font-weight:600;font-size:15px;padding:9px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.22);white-space:nowrap;display:flex;align-items:center;gap:8px;animation:fshin .35s ease-out}.fsh span{font-size:18px}
+.fsh::before{content:'';position:absolute;top:-6px;left:50%;margin-left:-6px;border:6px solid transparent;border-top:0;border-bottom-color:#fff}.fsh.out{opacity:0;transition:opacity .3s}
+@keyframes fshin{from{opacity:0;transform:translate(-50%,-8px)}}
 </style>
 </head>
 <body><div style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nb,62px) + 4px);z-index:99;background:#e8730c;color:#fff;font:700 12px sans-serif;padding:3px 8px;border-radius:999px;pointer-events:none;opacity:.92">🧪 BETA ทดสอบ</div>
@@ -101,7 +104,7 @@ body.ro #nav [data-v=course]{pointer-events:none}body.ro #nav [data-v=course]{op
 <button data-v="set" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 2.6h3.4l.5 2.6 1.6.9 2.5-.9 1.7 2.9-2 1.7v1.9l2 1.7-1.7 2.9-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-2.9 2-1.7v-1.9l-2-1.7 1.7-2.9 2.5.9 1.6-.9z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/></svg><small>Service</small></button>
 </div>
 </div>
-<h1 id="ttl"><div class="trow"><div class="tl"><button id="wzb0" aria-label="ตั้งค่ารอบใหม่ทีละขั้น"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L15 9"/><path d="M13.5 7.5l3 3"/><path d="M18 2.5v3M16.5 4h3M20.5 9v2M19.5 10h2M10 3v2M9 4h2" stroke="#ffd23f"/></svg></button></div><button id="cnb" aria-label="จัดการสนาม"><span id="cn">ก๊วนเพื่อน</span></button><div class="tr"><button id="hlp" aria-label="คู่มือการใช้งาน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button></div></div><small><i id="dot" hidden></i><span id="mb" hidden></span><span id="sub"></span></small></h1>
+<h1 id="ttl"><div class="trow"><div class="tl"><button id="wzb0" aria-label="ตั้งค่ารอบใหม่ทีละขั้น"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L15 9"/><path d="M13.5 7.5l3 3"/><path d="M18 2.5v3M16.5 4h3M20.5 9v2M19.5 10h2M10 3v2M9 4h2" stroke="#ffd23f"/></svg></button></div><button id="cnb" aria-label="แตะเพื่อเปิดโหมดเต็มจอ"><span id="cn">ก๊วนเพื่อน</span></button><div class="tr"><button id="hlp" aria-label="คู่มือการใช้งาน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button></div></div><small><i id="dot" hidden></i><span id="mb" hidden></span><span id="sub"></span></small></h1>
 </header>
 
 <style>
@@ -453,7 +456,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='4.4-beta';const APPV='20261215011552';let updShown=false;
+const APPN='4.4-beta';const APPV='20261215011741';let updShown=false;
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
   d.querySelector('.x').onclick=()=>d.remove();d.querySelector('.go').onclick=()=>goUpd(j.v)}).catch(()=>{})}
@@ -784,6 +787,10 @@ function donePrompt(){try{if(RO||S.dp||V!=='play')return;const hx=HX();if(!hx.ev
 function fitName(){const e=$('cn');if(!e)return;e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth&&f>12){f-=0.5;e.style.fontSize=f+'px'}}
 addEventListener('resize',()=>fitName());
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+function fsHint(){if(STANDALONE()||document.fullscreenElement||IN_LINE||IOS||!document.documentElement.requestFullscreen)return;
+  const h=document.querySelector('header'),o=document.createElement('div');o.className='fsh';o.innerHTML='<span>⛶</span>แตะชื่อสนามเพื่อเปิดโหมดเต็มจอ';o.style.top=(h?h.getBoundingClientRect().bottom:80)+8+'px';
+  document.body.appendChild(o);const done=()=>{o.classList.add('out');setTimeout(()=>o.remove(),300)};o.onclick=done;setTimeout(done,4500);document.addEventListener('fullscreenchange',done,{once:true})}
+setTimeout(fsHint,document.getElementById('splash')?2800:900);
 function fsNote(){const o=document.createElement('div');o.className='fsn';o.innerHTML=`<div class="fsc"><div class="fsi">🔒</div><b>แอปไม่ได้ค้างนะครับ</b><p>ข้อความที่ขึ้นด้านล่างจอ เป็นระบบความปลอดภัยของโทรศัพท์ แจ้งว่าเข้าโหมดเต็มจอ เดี๋ยวจะหายไปเอง</p><div class="fsr"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/><circle class="fsp" cx="18" cy="18" r="16"/></svg><span>5</span></div><small>แตะเพื่อปิด</small></div>`;
   document.body.appendChild(o);let t=5;const sp=o.querySelector('.fsr span'),done=()=>{clearInterval(iv);o.classList.add('out');setTimeout(()=>o.remove(),250)},iv=setInterval(()=>{t--;sp.textContent=t;if(t<=0)done()},1000);o.onclick=done}
 async function goFull(){try{if(document.fullscreenElement){noAutoFS=true;await document.exitFullscreen();return}noAutoFS=false;
