@@ -53,6 +53,7 @@ body.fit.many .pls .ctl .sc{font-size:clamp(22px,3.4dvh,32px)!important;font-wei
 .fsc{background:#fff;border-radius:20px;padding:20px 22px 14px;max-width:320px;margin:0 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}.fsc b{font-size:19px;color:#1a6b3c}.fsc p{margin:8px 0 12px;line-height:1.5;color:#444}.fsc small{color:#888}.fsi{font-size:34px;line-height:1;margin-bottom:6px}
 .fsr{position:relative;width:52px;height:52px;margin:0 auto 6px}.fsr svg{width:52px;height:52px;transform:rotate(-90deg)}.fsr circle{fill:none;stroke:#e5efe8;stroke-width:3.5}.fsr .fsp{stroke:#1a6b3c;stroke-dasharray:100.5;stroke-dashoffset:0;stroke-linecap:round;animation:fsc 5s linear forwards}.fsr span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
 @keyframes fsc{to{stroke-dashoffset:100.5}}@keyframes fsin{from{opacity:0}}
+.tmres{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--g2);margin-top:8px}.tmres>div{min-width:0}.tmres>div:last-child{text-align:right;flex:none}.tmres b{display:block;font-size:20px}.tmres small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
 </style>
 </head>
 <body><div style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nb,62px) + 4px);z-index:99;background:#e8730c;color:#fff;font:700 12px sans-serif;padding:3px 8px;border-radius:999px;pointer-events:none;opacity:.92">🧪 BETA ทดสอบ</div>
@@ -200,7 +201,7 @@ body.ro .ctl button[data-p],body.ro #allpar{visibility:hidden}body.ro .ctl [data
 .lnk{display:flex;gap:6px;align-items:center;margin:4px 0 12px}.lnk input{font-size:13px}.lnk button{flex:none;padding:0 12px}
 .dlg .card{max-height:90dvh;overflow:auto}.dlg h3{margin:0 0 4px;font-size:16px}
 a.line{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:#06c755;color:#fff;font-weight:600;text-decoration:none;margin-bottom:10px}
-body.many .pls .nm{font-size:clamp(14px,2dvh,19px)}body.many .pls .nm small{display:inline;margin-left:6px}
+body.many .pls .nm{font-size:clamp(14px,2dvh,19px)}body.many .pls .nm small{display:inline;margin-left:6px}body.many .pls .nm small.tl{display:block;margin-left:0;overflow:hidden;text-overflow:ellipsis}
 body.fit.many .pls .ctl button,body.fit.many .pls .sc{height:clamp(44px,5.4dvh,64px)}
 body.fit.many .pls{flex:5 1 0}body.fit.many .mini{flex:2.4 1 0}
 .mini .hfb{color:var(--g);text-decoration:underline;cursor:pointer}
@@ -267,7 +268,7 @@ body.fit .pls .nm{font-size:clamp(16px,2.6dvh,24px)}
 <style>
 .net{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .net div{border-radius:14px;padding:10px 12px;background:var(--g2)}
-.net b{display:block;font-size:28px;line-height:1.1}
+.net b{display:block;font-size:clamp(18px,5.6vw,24px);line-height:1.2;white-space:nowrap}
 .pos{color:#1a8f4e}.neg{color:var(--red)}
 .pr{padding:10px 0;border-bottom:1px solid var(--g2)}.pr:last-child{border:0}
 .pr .t{display:flex;justify-content:space-between;gap:8px;font-weight:600}
@@ -452,7 +453,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='4.4-beta';const APPV='20261215010159';let updShown=false;
+const APPN='4.4-beta';const APPV='20261215011131';let updShown=false;
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
   d.querySelector('.x').onclick=()=>d.remove();d.querySelector('.go').onclick=()=>goUpd(j.v)}).catch(()=>{})}
@@ -571,8 +572,8 @@ function rMoney(){const M=money(),P=S.players;
   const K=[S.bet.on,S.bet.sk,S.bet.tm].filter(Boolean).length,NC=t=>`<div class="card"><h2>${t}</h2><div class="net">${P.map((p,i)=>`<div>${esc(p.n)}<b class="${M.net[i]>0?'pos':M.net[i]<0?'neg':''}">${baht(M.net[i])}</b></div>`).join('')}</div></div>`;
   $('v-money').innerHTML=`<button class="back" id="goh">‹ กลับหน้า Home</button>${K===1&&S.bet.on?NC('รายคู่ · ยอดต่อคน'):''}
   ${M.tm.on?(()=>{const T=M.tm,nm=I=>I.map(i=>esc(P[i].n)).join(', ')||'-';return `<div class="card"><h2>ทีม · หลุมละ ${S.bet.tma??S.bet.amt} point</h2><p class="mute" style="margin-top:0">${T.two?'Best 1 + Best 2':'Best 1'} · เบอร์ดี้ ×${S.bet.b} · อีเกิ้ล ×${S.bet.e}</p>
-  ${T.A.length&&T.B.length?`<div class="pr"><div class="t"><span>ทีม A: ${nm(T.A)}<br>ทีม B: ${nm(T.B)}</span></div><div class="t"><span class="mute">ชนะ ${T.wa}–${T.wb} แต้ม</span><span class="${T.v?'':'mute'}">${T.v>0?`B ➜ A <b>${+T.v.toFixed(2)}</b> point`:T.v<0?`A ➜ B <b>${+(-T.v).toFixed(2)}</b> point`:'เสมอ'}</span></div></div>
-  <div class="net">${P.map((p,i)=>`<div>${esc(p.n)} <span class="mute">ทีม ${T.A.includes(i)?'A':'B'}</span><b class="${T.net[i]>0?'pos':T.net[i]<0?'neg':''}">${baht(T.net[i])}</b></div>`).join('')}</div>`:'<p class="mute">ยังแบ่งทีมไม่ครบ · ไปที่แท็บ ตั้งค่าเดิมพัน</p>'}</div>`})():''}
+  ${T.A.length&&T.B.length?`${[['A',T.A,T.v],['B',T.B,-T.v]].map(([k,I,v])=>`<div class="tmres"><div><b>ทีม ${k}</b><small>${nm(I)}</small></div><div class="${v>0?'pos':v<0?'neg':''}"><b>${baht(+v.toFixed(2))}</b><small>คนละ ${baht(+(v/I.length).toFixed(2))}</small></div></div>`).join('')}
+  <p class="mute" style="margin:8px 0 0">ชนะ ${T.wa}–${T.wb} แต้ม · ${T.v>0?`B ➜ A <b>${+T.v.toFixed(2)}</b> point`:T.v<0?`A ➜ B <b>${+(-T.v).toFixed(2)}</b> point`:'เสมอ'}</p>`:'<p class="mute">ยังแบ่งทีมไม่ครบ · ไปที่แท็บ ตั้งค่าเดิมพัน</p>'}</div>`})():''}
   ${M.sk.on?`<div class="card"><h2>Skins · ${S.bet.ska??S.bet.amt} point/skin</h2><div class="net">${P.map((p,i)=>`<div>${esc(p.n)} <span class="mute">${M.sk.w[i]} skin</span><b class="${M.sk.net[i]>0?'pos':M.sk.net[i]<0?'neg':''}">${baht(M.sk.net[i])}</b></div>`).join('')}</div>${M.sk.carry?`<p class="mute" style="margin:8px 0 0">ทบค้างอยู่ ${M.sk.carry} skin</p>`:''}</div>`:''}
   ${S.bet.on?`<div class="card"><h2>รายคู่ · หลุมละ ${S.bet.amt} point</h2><p class="mute" style="margin-top:0">เบอร์ดี้ ×${S.bet.b} · อีเกิ้ล ×${S.bet.e} · เสมอไม่มีใครได้</p>${M.pr.map(x=>{const A=esc(P[x.a].n),B=esc(P[x.b].n),p=x.p;
     const who=x.v>0?`${B} ➜ ${A} <b>${x.v}</b> point`:x.v<0?`${A} ➜ ${B} <b>${-x.v}</b> point`:'เสมอ';
