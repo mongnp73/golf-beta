@@ -209,7 +209,7 @@ body.fit.many .pls{flex:5 1 0}body.fit.many .mini{flex:2.4 1 0}
 .ibar .go{background:var(--acc);color:#222}.ibar .x{background:#ffffff22;color:#fff;width:44px;padding:0}
 .tabs{display:flex;gap:6px;margin-top:6px;flex:none}.tabs button{flex:1;min-height:40px;background:var(--g2);font-weight:600;font-size:15px}.tabs button.on{background:var(--g);color:#fff}
 .strip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:6px;flex:none;background:var(--card);border-radius:14px;padding:6px}
-.strip button{min-height:clamp(30px,4.2dvh,40px);border-radius:8px;padding:0;font-size:14px;font-weight:600;background:var(--g2);color:var(--mute)}
+.strip button{min-height:clamp(30px,4.8dvh,58px);border-radius:8px;padding:0;font-size:clamp(14px,2.1dvh,20px);font-weight:600;background:var(--g2);color:var(--mute)}
 .strip button.ok{background:#1a8f4e;color:#fff}.strip button.half{background:#fff3c4;color:#3a2e00}.hk{position:absolute;top:0;right:3px;font-size:10px;font-style:normal;line-height:1.2}.hd{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#e07000}.ctl .sc.nil{color:#9aa6a0;font-weight:400}.strip button.cur{outline:3px solid var(--g);outline-offset:1px}
 .cardv{flex:1;min-height:0;overflow-y:auto}.cardv .mini{margin-top:6px}.cardv .mini table td,.cardv .mini table th{height:26px;font-size:13px}
 .mini table.tot td,.mini table.tot th{text-align:center;font-size:14px;height:30px}.mini table.tot td:first-child{text-align:left;width:auto}
@@ -452,7 +452,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='4.4-beta';const APPV='20261215005852';let updShown=false;
+const APPN='4.4-beta';const APPV='20261215010159';let updShown=false;
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
   d.querySelector('.x').onclick=()=>d.remove();d.querySelector('.go').onclick=()=>goUpd(j.v)}).catch(()=>{})}
