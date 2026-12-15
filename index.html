@@ -125,7 +125,7 @@ body.ro #nav [data-v=course]{pointer-events:none}body.ro #nav [data-v=course]{op
 .wzdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#f0a400;vertical-align:middle;margin-left:2px}
 .strip button{position:relative}.sth{position:absolute;top:-3px;left:2px;font-size:10px;font-style:normal;color:#e09000}
 .sgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0 4px}.sgrid button{min-height:48px;font-size:18px;background:var(--g2);border-radius:10px}.sgrid button.on{background:var(--g);color:#fff;font-weight:700}
-.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 0}.tabs2 button{min-height:46px;font-size:17px;background:var(--g2);border-radius:12px}.tabs2 button.on{background:var(--g);color:#fff;font-weight:700}
+.tabs2{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:6px;margin:10px 0 0}.tabs2 button{min-height:46px;font-size:17px;background:var(--g2);border-radius:12px}.tabs2 button.on{background:var(--g);color:#fff;font-weight:700}
 body.sa #fsb{visibility:hidden}body.ro #wzb0{visibility:hidden}
 .trow{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px}.trow .tl,.trow .tr{display:flex;gap:4px}.trow .tr{justify-content:flex-end}.trow .tl button,.trow .tr button{width:44px;min-height:44px;flex:none;background:none;border:0;color:#fff;display:grid;place-items:center;padding:0}.trow .tl svg,.trow .tr svg{width:24px;height:24px}
 :root{--nb:calc(70px + env(safe-area-inset-bottom))}#nav button{flex-direction:column;gap:1px;line-height:1}#nav button small{font-size:11px;font-weight:500;white-space:nowrap;opacity:.95}#nav{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--g);padding:6px 10px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -2px 8px #0003;align-items:center}body{padding-bottom:calc(var(--nb) + 12px)!important}body.fit{padding-bottom:var(--nb)!important}.wzf{bottom:var(--nb)!important}.ibar{bottom:calc(var(--nb) + 8px)!important}.toast{bottom:calc(var(--nb) + 12px)!important}.trow>#fsb,.trow>#penb{background:none;color:#fff;border:0;width:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:10px}.trow>#fsb svg,.trow>#penb svg{width:24px;height:24px}
@@ -256,7 +256,7 @@ body.fit .pls .nm{font-size:clamp(16px,2.6dvh,24px)}
 </style>
 <main id="v-set" hidden></main>
 <main id="v-course" hidden></main>
-<main id="v-people" hidden></main>
+<main id="v-people" hidden></main><main id="v-bet" hidden></main>
 <main id="v-wiz" hidden></main>
 <div id="help" hidden><div class="hh"><button id="hlpx" aria-label="ปิดคู่มือ">✕</button></div><iframe id="hlpf" title="คู่มือการใช้งาน"></iframe></div>
 <style>
@@ -447,7 +447,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='4.4-beta';const APPV='20261214235731';let updShown=false;
+const APPN='4.4-beta';const APPV='20261215002358';let updShown=false;
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
   d.querySelector('.x').onclick=()=>d.remove();d.querySelector('.go').onclick=()=>goUpd(j.v)}).catch(()=>{})}
@@ -512,8 +512,12 @@ function money(st){st=st||S;const n=st.players.length,net=Array(n).fill(0),pr=[]
   for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){const x={a,b,p:pairOf(st,a,b),wa:0,wb:0,v:0};
     if(st.bet.on)for(const j of HX(st)){const r=holeBet(st,j,a,b);if(!r||r.w<0)continue;if(r.w===a){x.wa++;x.v+=r.amt}else{x.wb++;x.v-=r.amt}}
     net[a]+=x.v;net[b]-=x.v;pr.push(x)}
-  return{net,pr}}
-const baht=v=>(v>0?'+':'')+v.toLocaleString('th-TH')+' ฿';
+  const pn=net.slice(),sk={on:!!(st.bet&&st.bet.sk),net:Array(n).fill(0),w:Array(n).fill(0),carry:0,log:[]};
+  if(sk.on&&n>1){const u=st.bet.ska??st.bet.amt;let c=0;for(const j of HX(st)){const v=st.players.map((p,i)=>st.sc[i]&&st.sc[i][j]);if(v.some(x=>x==null))break;c++;const m=Math.min(...v),ws=v.map((x,i)=>x===m?i:-1).filter(i=>i>=0);
+    if(ws.length===1){const w=ws[0];sk.w[w]+=c;for(let i=0;i<n;i++)if(i!==w){sk.net[i]-=u*c;sk.net[w]+=u*c}sk.log.push({j,w,c});c=0}else sk.log.push({j,w:-1,c})}
+    sk.carry=c;for(let i=0;i<n;i++)net[i]+=sk.net[i]}
+  return{net,pr,pn,sk}}
+const baht=v=>(v>0?'+':'')+(Math.round(v*100)/100).toLocaleString('th-TH')+' point';
 function sym(v,par){const d=v-par,T=(c)=>`<span class="sy sy-t"><svg viewBox="0 0 28 26"><path d="M14 1.2 26.8 24.8H1.2Z" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/></svg><b>${v}</b></span>`;
   if(v===1)return `<span class="sy sy-s"><svg viewBox="0 0 26 26"><path d="M13 1.5l3.4 7.4 8.1.9-6 5.5 1.7 8-7.2-4.1-7.2 4.1 1.7-8-6-5.5 8.1-.9z" fill="#ffd23f" stroke="#c99a00" stroke-width="1" stroke-linejoin="round"/></svg><b>1</b></span>`;
   if(d<=-2)return T('#1a8f4e');if(d===-1)return T('#d62828');if(d===0)return `<span class="sy sy-c"><b>${v}</b></span>`;if(d===1)return `<span class="sy sy-q"><b>${v}</b></span>`;return `<span class="sy"><b>${v}</b></span>`}
@@ -525,7 +529,7 @@ function rPlay(){
   const short=t=>{let g;try{g=[...new Intl.Segmenter('th',{granularity:'grapheme'}).segment(t)].map(x=>x.segment)}catch(e){g=[...t]}return esc(g.length>5?g.slice(0,3).join('')+'…'+g[g.length-1]:t)};
   const sum=a=>a.reduce((x,y)=>x+(y||0),0),filled=k=>P.every((p,i)=>S.sc[i][k]!=null),some=k=>P.some((p,i)=>S.sc[i][k]!=null);
   const tabs=`<div class="tabs"><button data-pv="in" class="${PV==='in'?'on':''}">กรอกสกอร์</button><button data-pv="card" class="${PV==='card'?'on':''}">สกอร์การ์ด</button></div>`;
-  const monb=S.bet.on&&M.pr.length?`<button class="monbtn" id="monbox"><span>เงินรายคู่ · หลุมละ ${S.bet.amt} ฿</span><b>ดูรายละเอียด ›</b></button>`:'';
+  const monb=(S.bet.on||S.bet.sk)&&M.pr.length?`<button class="monbtn" id="monbox"><span>${[S.bet.on?'รายคู่ '+S.bet.amt:'',S.bet.sk?'Skins '+(S.bet.ska??S.bet.amt):''].filter(Boolean).join(' · ')||'เดิมพัน'} point</span><b>ดูรายละเอียด ›</b></button>`:'';
   const lk=LOCKED?'<div class="lk">รอบนี้ล็อกแล้ว · ดูได้อย่างเดียว</div>':'';
   if(PV==='card'){
     const half=(f,t,lab)=>{const ks=[...Array(t-f).keys()].map(k=>k+f);
@@ -533,30 +537,31 @@ function rPlay(){
       <tr><td>Par</td>${ks.map(k=>`<td>${S.par[k]}</td>`).join('')}<td>${sum(ks.map(k=>S.par[k]))}</td></tr>
       ${P.map((p,i)=>`<tr><td>${short(p.n)}</td>${ks.map(k=>{const v=S.sc[i][k];return `<td>${v==null?'':sym(v,S.par[k])}</td>`}).join('')}<td><b>${sum(ks.map(k=>S.sc[i][k]))||''}</b></td></tr>`).join('')}</table>`};
     const hO=n===18||!HA(),hI=n===18||!!HA(),out=i=>sum(S.sc[i].slice(0,9)),inn=i=>sum(S.sc[i].slice(9,18));
-    $('v-play').innerHTML=tabs+lk+`<div class="cardv"><div class="mini"><table class="tot"><tr><th>ผู้เล่น</th>${hO?'<th>OUT</th>':''}${hI?'<th>IN</th>':''}<th>รวม</th><th>+/−</th>${S.bet.on?'<th>เงิน</th>':''}</tr>
-    ${P.map((p,i)=>{const r=res[i];return `<tr><td>${esc(p.n)}</td>${hO?`<td>${out(i)||'-'}</td>`:''}${hI?`<td>${inn(i)||'-'}</td>`:''}<td><b>${r.g||'-'}</b></td><td>${r.pl?fmt(r.toPar):'-'}</td>${S.bet.on?`<td class="${M.net[i]>0?'pos':M.net[i]<0?'neg':''}">${baht(M.net[i])}</td>`:''}</tr>`}).join('')}</table></div>${hO?`<div class="mini">${half(0,9,'OUT')}</div>`:''}${hI?`<div class="mini">${half(9,18,'IN')}</div>`:''}<div class="symleg">${sym(2,4)} อีเกิล ${sym(3,4)} เบอร์ดี้ ${sym(4,4)} พาร์ ${sym(5,4)} โบกี้</div>
+    $('v-play').innerHTML=tabs+lk+`<div class="cardv"><div class="mini"><table class="tot"><tr><th>ผู้เล่น</th>${hO?'<th>OUT</th>':''}${hI?'<th>IN</th>':''}<th>รวม</th><th>+/−</th>${(S.bet.on||S.bet.sk)?'<th>point</th>':''}</tr>
+    ${P.map((p,i)=>{const r=res[i];return `<tr><td>${esc(p.n)}</td>${hO?`<td>${out(i)||'-'}</td>`:''}${hI?`<td>${inn(i)||'-'}</td>`:''}<td><b>${r.g||'-'}</b></td><td>${r.pl?fmt(r.toPar):'-'}</td>${(S.bet.on||S.bet.sk)?`<td class="${M.net[i]>0?'pos':M.net[i]<0?'neg':''}">${baht(M.net[i])}</td>`:''}</tr>`}).join('')}</table></div>${hO?`<div class="mini">${half(0,9,'OUT')}</div>`:''}${hI?`<div class="mini">${half(9,18,'IN')}</div>`:''}<div class="symleg">${sym(2,4)} อีเกิล ${sym(3,4)} เบอร์ดี้ ${sym(4,4)} พาร์ ${sym(5,4)} โบกี้</div>
     <p class="mute" style="text-align:center;margin:6px 0">แตะเลขหลุมเพื่อไปกรอก/แก้หลุมนั้น · ปัดขวาเพื่อกลับ</p></div>`+monb;return}
   const s0=HX()[0],strip=`<div class="strip">${HX().map(k=>`<button data-h="${k}" class="${k===j?'cur ':''}${filled(k)?'ok':some(k)?'half':''}" aria-label="หลุม ${k+1}${(S.start||0)!==s0&&k===S.start?' หลุมเริ่ม':''}">${(S.start||0)!==s0&&k===S.start?'<i class="sth">▶</i>':''}${k+1}${!filled(k)&&some(k)?'<i class="hd"></i>':''}</button>`).join('')}</div>`;
   $('v-play').innerHTML=tabs+`<div class="hb2"><button id="prev" aria-label="หลุมก่อนหน้า">‹</button><div class="t">หลุม ${j+1}<small>Par ${S.par[j]}</small></div><button id="allpar">ทุกคน Par</button><button id="next" aria-label="หลุมถัดไป">›</button></div>
-  <div class="pls">${P.map((p,i)=>{const s=S.sc[i][j],r=res[i];return `<div class="pl"><div class="nm">${esc(p.n)}<small class="tl">รวม <b>${r.g||'-'}</b> <span class="${r.pl&&r.toPar<0?'tp-u':r.pl&&r.toPar>0?'tp-o':''}">(${r.pl?fmt(r.toPar):'-'})</span>${S.bet.on?` · <span class="${M.net[i]>0?'pos':M.net[i]<0?'neg':''}">${baht(M.net[i])}</span>`:''}</small></div>
+  <div class="pls">${P.map((p,i)=>{const s=S.sc[i][j],r=res[i];return `<div class="pl"><div class="nm">${esc(p.n)}<small class="tl">รวม <b>${r.g||'-'}</b> <span class="${r.pl&&r.toPar<0?'tp-u':r.pl&&r.toPar>0?'tp-o':''}">(${r.pl?fmt(r.toPar):'-'})</span>${(S.bet.on||S.bet.sk)?` · <span class="${M.net[i]>0?'pos':M.net[i]<0?'neg':''}">${baht(M.net[i])}</span>`:''}</small></div>
     <div class="ctl"><button data-p="${i}" data-d="-1" aria-label="ลด">−</button><button data-s="${i}" class="sc ${s==null?'nil':badge(s,S.par[j])}" aria-label="${s==null?'ยังไม่กรอก แตะเพื่อลง Par':'แตะเพื่อล้าง'}">${s==null?'–':s}</button><button data-p="${i}" data-d="1" aria-label="เพิ่ม">+</button></div></div>`}).join('')}</div>
   ${lk}${strip}${monb}`;
 }
 function rBoard(){
   const res=stats(),M=money(),ord=[...res].sort((x,y)=>(x.pl?x.toPar:999)-(y.pl?y.toPar:999)||y.pl-x.pl);let rk=0,prev=null;
   $('v-board').innerHTML=`<div class="card"><h2>อันดับ</h2><p class="mute" style="margin-top:0">เรียงตามสกอร์เทียบ Par (นับเฉพาะหลุมที่กรอกแล้ว)</p>
-  <table class="lb"><thead><tr><th>ผู้เล่น</th><th>หลุม</th><th>รวม</th><th>+/−</th>${S.bet.on?'<th>เงิน</th>':''}</tr></thead><tbody>
-  ${ord.map((r,k)=>{const key=r.pl?r.toPar:999;if(key!==prev){rk=k+1;prev=key}return `<tr class="${rk===1&&r.pl?'top':''}"><td><span class="rk">${rk}</span>${esc(r.n)}</td><td>${r.pl}</td><td>${r.g||'-'}</td><td>${r.pl?fmt(r.toPar):'-'}</td>${S.bet.on?`<td class="${M.net[r.i]>0?'pos':M.net[r.i]<0?'neg':''}">${baht(M.net[r.i])}</td>`:''}</tr>`}).join('')}
+  <table class="lb"><thead><tr><th>ผู้เล่น</th><th>หลุม</th><th>รวม</th><th>+/−</th>${(S.bet.on||S.bet.sk)?'<th>point</th>':''}</tr></thead><tbody>
+  ${ord.map((r,k)=>{const key=r.pl?r.toPar:999;if(key!==prev){rk=k+1;prev=key}return `<tr class="${rk===1&&r.pl?'top':''}"><td><span class="rk">${rk}</span>${esc(r.n)}</td><td>${r.pl}</td><td>${r.g||'-'}</td><td>${r.pl?fmt(r.toPar):'-'}</td>${(S.bet.on||S.bet.sk)?`<td class="${M.net[r.i]>0?'pos':M.net[r.i]<0?'neg':''}">${baht(M.net[r.i])}</td>`:''}</tr>`}).join('')}
   </tbody></table></div>
   <div class="card btns"><button class="pri" id="finish">จบรอบ บันทึกลงประวัติ</button></div>`;
 }
 function rMoney(){const M=money(),P=S.players;
-  if(!S.bet.on){$('v-money').innerHTML='<div class="card"><h2>เงินเดิมพัน</h2><p class="mute">ปิดอยู่ เปิดได้ที่ไอคอนรูปคน (ผู้เล่นและเดิมพัน)</p></div>';return}
-  $('v-money').innerHTML=`<button class="back" id="goh">‹ กลับหน้า Home</button><div class="card"><h2>ยอดสุทธิ</h2><p class="mute" style="margin-top:0">หลุมละ ${S.bet.amt} ฿ · เบอร์ดี้ ×${S.bet.b} · อีเกิ้ล ×${S.bet.e} · เสมอไม่มีใครได้</p>
+  if(!S.bet.on&&!S.bet.sk){$('v-money').innerHTML='<div class="card"><h2>เดิมพัน</h2><p class="mute">ยังไม่ได้เลือกกติกา · ไปที่ 👤 ผู้เล่น → แท็บ ตั้งค่าเดิมพัน</p></div>';return}
+  $('v-money').innerHTML=`<button class="back" id="goh">‹ กลับหน้า Home</button><div class="card"><h2>ยอดสุทธิ (ทุกกติการวมกัน)</h2>
   <div class="net">${P.map((p,i)=>`<div>${esc(p.n)}<b class="${M.net[i]>0?'pos':M.net[i]<0?'neg':''}">${baht(M.net[i])}</b></div>`).join('')}</div></div>
-  <div class="card"><h2>รายคู่</h2>${M.pr.map(x=>{const A=esc(P[x.a].n),B=esc(P[x.b].n),p=x.p;
-    const who=x.v>0?`${B} จ่าย ${A} ${x.v} ฿`:x.v<0?`${A} จ่าย ${B} ${-x.v} ฿`:'เสมอ ไม่ต้องจ่าย';
-    return `<div class="pr"><div class="t"><span>${A} – ${B}</span><span class="${x.v?'':'mute'}">${who}</span></div><div class="mute">ชนะ ${x.wa}–${x.wb} หลุม${p.d&&p.v.some(Number)?`<br>${p.d>0?A+' ต่อให้ '+B:B+' ต่อให้ '+A}: P3 ${p.v[0]} · P4 ${p.v[1]} · P5 ${p.v[2]}`:''}</div></div>`}).join('')}</div><button class="back" id="goh2" style="width:100%;margin-bottom:16px">‹ กลับหน้า Home</button>`}
+  ${M.sk.on?`<div class="card"><h2>Skins · ${S.bet.ska??S.bet.amt} point/skin</h2><div class="net">${P.map((p,i)=>`<div>${esc(p.n)} <span class="mute">${M.sk.w[i]} skin</span><b class="${M.sk.net[i]>0?'pos':M.sk.net[i]<0?'neg':''}">${baht(M.sk.net[i])}</b></div>`).join('')}</div>${M.sk.carry?`<p class="mute" style="margin:8px 0 0">ทบค้างอยู่ ${M.sk.carry} skin</p>`:''}</div>`:''}
+  ${S.bet.on?`<div class="card"><h2>รายคู่ · หลุมละ ${S.bet.amt} point</h2><p class="mute" style="margin-top:0">เบอร์ดี้ ×${S.bet.b} · อีเกิ้ล ×${S.bet.e} · เสมอไม่มีใครได้</p>${M.pr.map(x=>{const A=esc(P[x.a].n),B=esc(P[x.b].n),p=x.p;
+    const who=x.v>0?`${B} จ่าย ${A} ${x.v} point`:x.v<0?`${A} จ่าย ${B} ${-x.v} point`:'เสมอ ไม่ต้องจ่าย';
+    return `<div class="pr"><div class="t"><span>${A} – ${B}</span><span class="${x.v?'':'mute'}">${who}</span></div><div class="mute">ชนะ ${x.wa}–${x.wb} หลุม${p.d&&p.v.some(Number)?`<br>${p.d>0?A+' ต่อให้ '+B:B+' ต่อให้ '+A}: P3 ${p.v[0]} · P4 ${p.v[1]} · P5 ${p.v[2]}`:''}</div></div>`}).join('')}</div>`:''}<button class="back" id="goh2" style="width:100%;margin-bottom:16px">‹ กลับหน้า Home</button>`}
 $('v-money').onclick=e=>{if(e.target.closest('#goh,#goh2'))show('play')};
 function rCourse(){
   $('v-course').innerHTML=`${WZ===1?wzBar(1):''}<div class="card"><h2>${WZ===1?'เลือกสนามของรอบนี้':'สนาม'}</h2>
@@ -571,16 +576,21 @@ function rPeople(){
   $('v-people').innerHTML=`${WZ===2?wzBar(2):''}${RO?'<div class="card"><p class="mute" style="margin:0">ดูอย่างเดียว · แก้ได้เฉพาะเครื่องที่กรอกสกอร์ และรอบที่ยังไม่ล็อก</p></div>':''}${grpCard()}<div class="card"><h2>ผู้เล่น</h2><p class="mute" style="margin:0">พิมพ์ชื่อแล้วกด "อัปเดตชื่อ"</p>
   ${S.players.map((p,i)=>`<div class="row" style="grid-template-columns:minmax(0,1fr) 44px"><input data-pn="${i}" value="${esc(p.n)}" placeholder="ชื่อผู้เล่น ${i+1}" enterkeyhint="done"><button data-del="${i}" aria-label="ลบผู้เล่น">×</button></div>`).join('')}
   <div class="btns"><button class="pri" id="updn">อัปเดตชื่อ</button><button class="sec" id="addp"${S.players.length>=6?' disabled':''}>+ เพิ่มผู้เล่น (สูงสุด 6)</button></div></div>
-  <div class="card"><h2>เดิมพัน</h2>
-  <label class="chk"><input type="checkbox" id="bon"${S.bet.on?' checked':''}> คิดเงินรายหลุม (แมตช์เพลย์ทีละคู่)</label>
-  <div class="pars" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label>บาท/หลุม<input id="bamt" type="number" inputmode="numeric" min="0" step="10" value="${S.bet.amt}"></label>
-  <label>เบอร์ดี้ ×<input id="bb" type="number" inputmode="numeric" min="1" value="${S.bet.b}"></label><label>อีเกิ้ล ×<input id="be" type="number" inputmode="numeric" min="1" value="${S.bet.e}"></label></div>
-  <p class="mute">คนชนะหลุมได้เงินจากคนแพ้ ถ้าคนชนะทำเบอร์ดี้หรืออีเกิ้ล (นับสโตรกจริง) จะได้ตามตัวคูณ</p></div>
-  <div class="card"><h2>แต้มต่อรายคู่</h2><p class="mute" style="margin-top:0">หักสกอร์คนรับต่อทุกหลุมตามประเภทหลุม เช่น P4 = 2 คือหัก 2 สโตรกทุกหลุม Par 4 · ใส่ .5 = ห้ามเสมอ ถ้าเท่ากันคนให้ต่อแพ้</p>
-  ${S.players.flatMap((a,i)=>S.players.slice(i+1).map((b,k)=>{const j=i+1+k,p=pairOf(S,i,j),key=i+'-'+j;return `<div class="prow"><select data-pd="${key}"><option value="0"${p.d===0?' selected':''}>${esc(a.n)} – ${esc(b.n)} : ไม่ต่อ</option><option value="1"${p.d>0?' selected':''}>${esc(a.n)} ต่อให้ ${esc(b.n)}</option><option value="-1"${p.d<0?' selected':''}>${esc(b.n)} ต่อให้ ${esc(a.n)}</option></select>
-    ${p.d?`<div class="pars" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['Par 3','Par 4','Par 5'].map((t,x)=>`<label>${t}<input data-pv="${key}" data-px="${x}" type="number" inputmode="decimal" min="0" step="0.5" value="${p.v[x]||''}" placeholder="0"></label>`).join('')}</div>`:''}</div>`})).join('')}</div>${WZ===2?wzFoot(2):''}`;
+${WZ===2?betCards():''}${WZ===2?wzFoot(2):''}`;
   if(RO)document.querySelectorAll('#v-people input,#v-people select,#v-people button').forEach(x=>{if(x.id!=='gsave'&&!x.closest('.tabs2'))x.disabled=true});
 }
+function betCards(){return `<div class="card"><h2>กติกาเดิมพัน</h2>
+  <p class="mute" style="margin-top:0">ติ๊กได้มากกว่า 1 กติกา · แต่ละกติกาคิด point แยก แล้วรวมเป็นยอดสุทธิ</p><label class="chk"><input type="checkbox" id="bon"${S.bet.on?' checked':''}> <b>รายคู่ต่อหลุม</b> (Match play ทีละคู่)</label>
+  <div class="pars" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label>point/หลุม<input id="bamt" type="number" inputmode="numeric" min="0" step="10" value="${S.bet.amt}"></label>
+  <label>เบอร์ดี้ ×<input id="bb" type="number" inputmode="numeric" min="1" value="${S.bet.b}"></label><label>อีเกิ้ล ×<input id="be" type="number" inputmode="numeric" min="1" value="${S.bet.e}"></label></div>
+  <p class="mute">คนชนะหลุมได้ point จากคนแพ้ ถ้าคนชนะทำเบอร์ดี้หรืออีเกิ้ล (นับสโตรกจริง) จะได้ตามตัวคูณ</p></div>
+  <div class="card"><label class="chk"><input type="checkbox" id="skon"${S.bet.sk?' checked':''}> <b>Skins (สะสม)</b></label>
+  <div class="pars" style="grid-template-columns:repeat(2,minmax(0,1fr))"><label>point/skin<input id="ska" type="number" inputmode="numeric" min="0" step="10" value="${S.bet.ska??S.bet.amt}"></label></div>
+  <p class="mute">แต่ละหลุม คนที่สกอร์ต่ำสุด<b>คนเดียว</b> ได้ 1 skin (ทุกคนจ่ายให้คนละ point/skin) · ถ้าเสมอ skin ทบไปหลุมถัดไป · ไม่ใช้แต้มต่อและตัวคูณ</p></div>
+  <div class="card"><h2>แต้มต่อรายคู่</h2><p class="mute" style="margin:0 0 6px">ใช้กับกติการายคู่เท่านั้น</p><p class="mute" style="margin-top:0">หักสกอร์คนรับต่อทุกหลุมตามประเภทหลุม เช่น P4 = 2 คือหัก 2 สโตรกทุกหลุม Par 4 · ใส่ .5 = ห้ามเสมอ ถ้าเท่ากันคนให้ต่อแพ้</p>
+  ${S.players.flatMap((a,i)=>S.players.slice(i+1).map((b,k)=>{const j=i+1+k,p=pairOf(S,i,j),key=i+'-'+j;return `<div class="prow"><select data-pd="${key}"><option value="0"${p.d===0?' selected':''}>${esc(a.n)} – ${esc(b.n)} : ไม่ต่อ</option><option value="1"${p.d>0?' selected':''}>${esc(a.n)} ต่อให้ ${esc(b.n)}</option><option value="-1"${p.d<0?' selected':''}>${esc(b.n)} ต่อให้ ${esc(a.n)}</option></select>
+    ${p.d?`<div class="pars" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['Par 3','Par 4','Par 5'].map((t,x)=>`<label>${t}<input data-pv="${key}" data-px="${x}" type="number" inputmode="decimal" min="0" step="0.5" value="${p.v[x]||''}" placeholder="0"></label>`).join('')}</div>`:''}</div>`})).join('')}</div>`}
+function rBet(){$('v-bet').innerHTML=betCards();if(RO)document.querySelectorAll('#v-bet input,#v-bet select').forEach(x=>x.disabled=true)}
 function rSet(){
   const row=(id,ic,t,sub,cls)=>`<button class="mrow ${cls||''}" id="${id}"><i>${ic}</i><span>${t}${sub?`<small>${sub}</small>`:''}</span><b>›</b></button>`;
   $('v-set').innerHTML=`<div class="card vcard"><div class="vrow"><div><div class="mute" style="font-size:13px">เวอร์ชันแอป</div><button id="apn" style="all:unset;font-size:22px;font-weight:700;cursor:default">${APPN}</button>${DEV()?'<span style="font-size:12px;margin-left:6px">🔧</span>':''}<div class="mute" style="font-size:12px;white-space:nowrap">${vFmt(APPV)}</div></div><button class="sec" id="vchk">ตรวจสอบอัปเดต</button></div><div id="vres" class="vres" hidden></div></div>
@@ -607,13 +617,13 @@ function parRows(){const n=NH(),row=j=>{const set=isSet(j),v=S.par[j],oth=set&&!
   ${n===9&&HA()?[...Array(9).keys()].map(x=>row(x+9)).join('')+sub(9,18,'รวม'):[...Array(Math.min(9,n)).keys()].map(row).join('')+sub(0,Math.min(9,n),n===18?'รวมหน้า 9':'รวม')}${n===18?[...Array(9).keys()].map(x=>row(x+9)).join('')+sub(9,18,'รวมหลัง 9'):''}`}
 function updParUI(){const b=$('parsum'),c=$('parcard');if(b){const k=chk();b.innerHTML=parBar();b.classList.toggle('wn',k.w.length>0)}if(c)c.innerHTML=parRows()}
 function setPar(j,v){S.par[j]=v;if(S.ps){S.ps[j]=true;if(S.ps.every(Boolean))delete S.ps}saveS();ckR()}
-function newCourse(name,ok){if(!ok&&S.sc.some(r=>r&&r.some(v=>v!=null))){ask('รอบนี้กรอกสกอร์ไปแล้ว ถ้าตั้งสนามใหม่ Par จะเปลี่ยนและผลเงินจะคำนวณใหม่ ทำต่อไหม?',()=>newCourse(name,true));return}
+function newCourse(name,ok){if(!ok&&S.sc.some(r=>r&&r.some(v=>v!=null))){ask('รอบนี้กรอกสกอร์ไปแล้ว ถ้าตั้งสนามใหม่ Par จะเปลี่ยนและผล point จะคำนวณใหม่ ทำต่อไหม?',()=>newCourse(name,true));return}
   S.course=name;S.cid='';S.holes=S.holes||18;S.ps=Array(18).fill(false);saveS();render();setTimeout(()=>{const c=$('parcard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60);toast('ตั้งชื่อสนามแล้ว แตะ Par ทีละหลุม')}
 function cres(){const raw=(($('cq')||{}).value||'').trim(),q=norm(raw),e=$('cres');if(!e)return;if(!q){e.innerHTML='';return}
   const L=allC().filter(c=>norm(c.n+c.th+(c.a||'')).includes(q)).slice(0,12);
   e.innerHTML=L.length?L.map(c=>`<button class="sec" data-cid="${esc(c.id)}" style="width:100%;text-align:left;margin-top:6px;padding:8px 12px;line-height:1.3">${esc(c.n)}${c.th?`<br><small class="mute">${esc(c.th)}</small>`:''}${c.ok?' <small class="pos">✓ ยืนยันแล้ว</small>':''}</button>`).join('')+`<button class="wzs" data-newc="${esc(raw)}" style="margin:8px 0 4px">ไม่ใช่สนามที่หา? ตั้งสนาม "${esc(raw)}" เอง</button>`
   :`<div class="nf"><b>ไม่เจอในคลัง ไม่เป็นไร 🙂</b><p style="margin:4px 0 10px">ตั้งสนาม "${esc(raw)}" เองได้ใน 1 นาที แค่แตะ Par ทีละหลุม</p><button class="pri" data-newc="${esc(raw)}" style="width:100%;min-height:50px">ตั้งสนามนี้เอง ›</button></div>`}
-function pickCourse(id,ok){const c=allC().find(x=>x.id===id);if(!c)return;if(!ok&&S.sc.some(r=>r&&r.some(v=>v!=null))){ask('รอบนี้กรอกสกอร์ไปแล้ว ถ้าเปลี่ยนเป็น '+esc(c.n)+' Par จะเปลี่ยนและผลเงินจะคำนวณใหม่ เปลี่ยนสนามไหม?',()=>pickCourse(id,true));return}S.cid=id;S.course=c.n;S.holes=18;S.par=Array.from({length:18},(_,j)=>c.par[j]||4);S.si=Array.from({length:18},(_,j)=>c.si[j]||j+1);delete S.ps;saveS();render();toast('ใส่ Par ของ '+c.n+' แล้ว')}
+function pickCourse(id,ok){const c=allC().find(x=>x.id===id);if(!c)return;if(!ok&&S.sc.some(r=>r&&r.some(v=>v!=null))){ask('รอบนี้กรอกสกอร์ไปแล้ว ถ้าเปลี่ยนเป็น '+esc(c.n)+' Par จะเปลี่ยนและผล point จะคำนวณใหม่ เปลี่ยนสนามไหม?',()=>pickCourse(id,true));return}S.cid=id;S.course=c.n;S.holes=18;S.par=Array.from({length:18},(_,j)=>c.par[j]||4);S.si=Array.from({length:18},(_,j)=>c.si[j]||j+1);delete S.ps;saveS();render();toast('ใส่ Par ของ '+c.n+' แล้ว')}
 let ccOn=false;
 function watchCourses(){if(ccOn)return;ccOn=true;loadFB().then(()=>db.ref('courses').on('value',s=>{CC=s.val()||{};if(V==='course'){ckR();cres()}},()=>{})).catch(()=>{ccOn=false})}
 function saveCourse(){const n=S.course.trim();if(!n){toast('ใส่ชื่อสนามก่อน');return}
@@ -631,16 +641,16 @@ const hsum=a=>a.reduce((x,y)=>x+(y||0),0);
 function thD(d){try{return new Date(d+'T00:00').toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short',year:'2-digit'})}catch(e){return d||''}}
 const mcls=v=>v>0?'pos':v<0?'neg':'mute';
 let HV=null;
-function histCard(h){const hx=HX(h),P=h.players,ms=h.bet&&h.bet.on?money(h).net:null,r=stats(h);
+function histCard(h){const hx=HX(h),P=h.players,ms=h.bet&&(h.bet.on||h.bet.sk)?money(h).net:null,r=stats(h);
   const tbl=(ks,lab)=>`<div class="mini"><table><tr><th>หลุม</th>${ks.map(k=>`<th>${k+1}</th>`).join('')}<th>${lab}</th></tr><tr><td>Par</td>${ks.map(k=>`<td>${h.par[k]}</td>`).join('')}<td>${hsum(ks.map(k=>h.par[k]))}</td></tr>${P.map((p,i)=>`<tr><td>${short(p.n)}</td>${ks.map(k=>{const v=h.sc[i]&&h.sc[i][k];return `<td>${v==null?'':sym(v,h.par[k])}</td>`}).join('')}<td><b>${hsum(ks.map(k=>h.sc[i]&&h.sc[i][k]))||''}</b></td></tr>`).join('')}</table></div>`;
   const f=hx.filter(k=>k<9),bk=hx.filter(k=>k>=9);
   return `<button class="sec" id="hvb" style="width:auto;padding:0 16px;margin-bottom:10px">← กลับ</button>
   <div class="card"><h2 style="margin-bottom:2px">${esc(h.course||'ไม่ระบุสนาม')}</h2><p class="mute" style="margin:0 0 10px">${esc(thD(h.date))} · ${HLAB(h)}</p>
-  <div class="mini"><table><tr><th>ผู้เล่น</th><th>รวม</th><th>+/−</th>${ms?'<th>เงิน</th>':''}</tr>${r.map((x,i)=>`<tr><td>${esc(x.n)}</td><td><b>${x.pl?x.g:'-'}</b></td><td>${x.pl?(x.toPar>0?'+':'')+x.toPar:'-'}</td>${ms?`<td class="${mcls(ms[i])}">${baht(ms[i])}</td>`:''}</tr>`).join('')}</table></div></div>
+  <div class="mini"><table><tr><th>ผู้เล่น</th><th>รวม</th><th>+/−</th>${ms?'<th>point</th>':''}</tr>${r.map((x,i)=>`<tr><td>${esc(x.n)}</td><td><b>${x.pl?x.g:'-'}</b></td><td>${x.pl?(x.toPar>0?'+':'')+x.toPar:'-'}</td>${ms?`<td class="${mcls(ms[i])}">${baht(ms[i])}</td>`:''}</tr>`).join('')}</table></div></div>
   <div class="card">${f.length?tbl(f,'OUT'):''}${bk.length?tbl(bk,'IN'):''}<div class="symleg">${sym(2,4)} อีเกิล ${sym(3,4)} เบอร์ดี้ ${sym(4,4)} พาร์ ${sym(5,4)} โบกี้</div></div>`}
 function rHist(){
   if(HV!=null&&H[HV]){$('v-hist').innerHTML=histCard(H[HV]);$('hvb').onclick=()=>{HV=null;rHist();scrollTo(0,0)};return}HV=null;
-  $('v-hist').innerHTML=(RR.length?`<div class="card"><h2>รอบออนไลน์</h2>${RR.slice(0,20).map(r=>`<div class="pl"><div class="nm">${esc(r.c||'ไม่ระบุสนาม')}<small>${esc(r.d||'')}${r.o?' · ผมสร้าง':''}</small></div><a class="sec" style="display:grid;place-items:center;min-height:44px;padding:0 14px;border-radius:12px;color:inherit;text-decoration:none" href="#e/${esc(r.v)}/${esc(r.e)}" onclick="setTimeout(()=>location.reload(),50)">เปิด</a><button class="sec" data-rd="${esc(r.v)}" style="margin-left:6px;padding:0 12px">ลบ</button></div>`).join('')}</div>`:'')+`<div class="card"><h2>รอบที่บันทึกไว้</h2>${H.length?'<p class="mute" style="margin-top:0;font-size:13px">แตะรอบเพื่อดูสกอร์การ์ด</p>'+H.map((h,k)=>{const r=stats(h).sort((a,b)=>a.g-b.g),ms=h.bet&&h.bet.on?money(h).net:null;return `<div class="pl"><button class="nm hrow" data-hv="${k}">${esc(h.course||'ไม่ระบุสนาม')} <span class="mute">›</span><small>${esc(thD(h.date))}${h.holes==9?' · '+HLAB(h):''} · ${r.map(x=>esc(x.n)+' '+x.g).join(', ')}${ms?'<br>'+ms.map((v,i)=>esc(h.players[i].n)+' <span class="'+mcls(v)+'">'+baht(v)+'</span>').join(', '):''}</small></button><button class="sec" data-hd="${k}" aria-label="ลบ">ลบ</button></div>`}).join(''):'<p class="mute">ยังไม่มีรอบที่บันทึก กด "จบรอบ" ในหน้าอันดับเพื่อเก็บสกอร์ไว้ที่นี่</p>'}</div>`;
+  $('v-hist').innerHTML=(RR.length?`<div class="card"><h2>รอบออนไลน์</h2>${RR.slice(0,20).map(r=>`<div class="pl"><div class="nm">${esc(r.c||'ไม่ระบุสนาม')}<small>${esc(r.d||'')}${r.o?' · ผมสร้าง':''}</small></div><a class="sec" style="display:grid;place-items:center;min-height:44px;padding:0 14px;border-radius:12px;color:inherit;text-decoration:none" href="#e/${esc(r.v)}/${esc(r.e)}" onclick="setTimeout(()=>location.reload(),50)">เปิด</a><button class="sec" data-rd="${esc(r.v)}" style="margin-left:6px;padding:0 12px">ลบ</button></div>`).join('')}</div>`:'')+`<div class="card"><h2>รอบที่บันทึกไว้</h2>${H.length?'<p class="mute" style="margin-top:0;font-size:13px">แตะรอบเพื่อดูสกอร์การ์ด</p>'+H.map((h,k)=>{const r=stats(h).sort((a,b)=>a.g-b.g),ms=h.bet&&(h.bet.on||h.bet.sk)?money(h).net:null;return `<div class="pl"><button class="nm hrow" data-hv="${k}">${esc(h.course||'ไม่ระบุสนาม')} <span class="mute">›</span><small>${esc(thD(h.date))}${h.holes==9?' · '+HLAB(h):''} · ${r.map(x=>esc(x.n)+' '+x.g).join(', ')}${ms?'<br>'+ms.map((v,i)=>esc(h.players[i].n)+' <span class="'+mcls(v)+'">'+baht(v)+'</span>').join(', '):''}</small></button><button class="sec" data-hd="${k}" aria-label="ลบ">ลบ</button></div>`}).join(''):'<p class="mute">ยังไม่มีรอบที่บันทึก กด "จบรอบ" ในหน้าอันดับเพื่อเก็บสกอร์ไว้ที่นี่</p>'}</div>`;
   document.querySelectorAll('[data-hv]').forEach(b=>b.onclick=()=>{HV=+b.dataset.hv;rHist();scrollTo(0,0)});
 }
 
@@ -654,18 +664,18 @@ function startWiz(){WZV=new Set();WZC=false;WZ=1;show('course',true)}
 function wzReady(){const req=[],warn=[];if(!(S.course||'').trim())req.push(['ยังไม่ได้เลือกสนาม',1]);if(S.players.length<2)req.push(['ต้องมีผู้เล่นอย่างน้อย 2 คน',2]);{const k=chk();if(k.filled<k.n)req.push(['Par ยังกรอกไม่ครบ ('+k.filled+'/'+k.n+')',1])}
   if(S.players.some(p=>/^(เพื่อน|ผู้เล่น) \d+$/.test(p.n)))warn.push('ยังมีชื่อผู้เล่นค่าเริ่มต้น (ผู้เล่น 1…)');const c=curC();if(S.course&&!(c&&c.ok))warn.push('สนามนี้ยังไม่ยืนยัน เทียบ Par กับสกอร์การ์ดที่สนามด้วย');return{req,warn}}
 function rWiz(){const e=$('v-wiz');
-  if(WZ===3){e.innerHTML=wzBar(3)+`<div class="card"><h2>เล่นแบบไหน?</h2>${MODE==='edit'?'<p class="pos">รอบนี้ออนไลน์อยู่แล้ว เพื่อนในก๊วนดูและช่วยกรอกได้</p><button class="pri wbig" id="wzl">ถัดไป ›</button><button class="sec wbig" id="wzloc">เปลี่ยนเป็นเล่นในเครื่องนี้<small>ออกจากรอบออนไลน์ สนาม ผู้เล่น เงิน ยังอยู่</small></button>':`<button class="pri wbig" id="wzl">เล่นในเครื่องนี้<small>คนเดียวกรอกสกอร์ให้ทุกคน</small></button><button class="sec wbig" id="wzo">สร้างรอบออนไลน์ ส่ง LINE<small>เพื่อนดูสด หรือช่วยกันกรอก</small></button>`}</div><div class="wzf"><button class="sec" id="wzb">‹ ย้อน</button><span></span></div><button class="wzs" id="wzs">ข้าม ไปกรอกสกอร์</button>`;return}
+  if(WZ===3){e.innerHTML=wzBar(3)+`<div class="card"><h2>เล่นแบบไหน?</h2>${MODE==='edit'?'<p class="pos">รอบนี้ออนไลน์อยู่แล้ว เพื่อนในก๊วนดูและช่วยกรอกได้</p><button class="pri wbig" id="wzl">ถัดไป ›</button><button class="sec wbig" id="wzloc">เปลี่ยนเป็นเล่นในเครื่องนี้<small>ออกจากรอบออนไลน์ สนาม ผู้เล่น เดิมพัน ยังอยู่</small></button>':`<button class="pri wbig" id="wzl">เล่นในเครื่องนี้<small>คนเดียวกรอกสกอร์ให้ทุกคน</small></button><button class="sec wbig" id="wzo">สร้างรอบออนไลน์ ส่ง LINE<small>เพื่อนดูสด หรือช่วยกันกรอก</small></button>`}</div><div class="wzf"><button class="sec" id="wzb">‹ ย้อน</button><span></span></div><button class="wzs" id="wzs">ข้าม ไปกรอกสกอร์</button>`;return}
   const k=wzReady(),c=chk(),pr=S.players.flatMap((a,i)=>S.players.slice(i+1).map((b,x)=>pairOf(S,i,i+1+x))).filter(p=>p.d).length;
   e.innerHTML=wzBar(4)+`<div class="card rdy" style="margin-top:12px"><h2 style="font-size:24px">${k.req.length?'ยังไม่พร้อม':'✅ พร้อมเล่น'}</h2>
   <ul><li><b>สนาม:</b> ${esc(S.course||'-')}${S.course?' · Par '+c.tot:''} · ${HLAB()}</li><li><b>ผู้เล่น ${S.players.length} คน:</b> ${S.players.map(p=>esc(p.n)).join(', ')}</li>
-  <li><b>เงิน:</b> ${S.bet.on?S.bet.amt+' บาท/หลุม · เบอร์ดี้ ×'+S.bet.b+' · อีเกิ้ล ×'+S.bet.e:'ไม่คิดเงิน'}</li><li><b>แต้มต่อ:</b> ${pr?pr+' คู่':'ไม่มี'}</li><li><b>โหมด:</b> ${MODE==='edit'?'ออนไลน์ (ส่งลิงก์แล้วจากปุ่มแชร์)':'เล่นในเครื่องนี้'}</li></ul>
+  <li><b>เดิมพัน:</b> ${[S.bet.on?'รายคู่ '+S.bet.amt+' point/หลุม':'',S.bet.sk?'Skins '+(S.bet.ska??S.bet.amt)+' point/skin':''].filter(Boolean).join(' · ')||'ไม่มี'}</li><li><b>แต้มต่อ:</b> ${pr?pr+' คู่':'ไม่มี'}</li><li><b>โหมด:</b> ${MODE==='edit'?'ออนไลน์ (ส่งลิงก์แล้วจากปุ่มแชร์)':'เล่นในเครื่องนี้'}</li></ul>
   ${k.req.map(([t,st])=>`<p class="neg" style="margin:6px 0">✗ ${t} <button class="sec" data-wzgo="${st}" style="min-height:40px;padding:0 12px;margin-left:6px">แก้</button></p>`).join('')}
   ${k.warn.map(t=>`<div class="warn">${t}</div>`).join('')}
   ${k.req.length?'':`<h3 style="margin:14px 0 0">เริ่มที่หลุมไหน?</h3><p class="mute" style="margin:2px 0 0;font-size:14px">ออกแบบ Shotgun เลือกหลุมแรกที่ก๊วนเริ่ม · จบที่หลุมก่อนหน้า</p><div class="sgrid">${HX().map(j=>`<button data-sth="${j}" class="${(HX().includes(S.start||0)?(S.start||0):HX()[0])===j?'on':''}">${j+1}</button>`).join('')}</div><button class="pri wbig" id="wzst" style="text-align:center">เริ่มหลุม ${(HX().includes(S.start||0)?(S.start||0):HX()[0])+1}</button>`}</div><div class="wzf"><button class="sec" id="wzb">‹ ย้อน</button><span></span></div>`}
 function wzAct(id){
   if(id==='wzs'){WZ=null;save('golfBeta.wzDone',true);show('play');return}
   if(id==='wzb'){if(WZ===2){WZ=1;show('course',true)}else if(WZ===3){WZ=2;show('people',true)}else if(WZ===4){WZ=3;show('wiz',true)}return}
-  if(id==='wzloc'){ask('ออกจากรอบออนไลน์ แล้วเล่นในเครื่องนี้แทน? สนาม ผู้เล่น และเงิน ยังอยู่ · ลิงก์ที่ส่งไปแล้ว เพื่อนยังเปิดได้แต่จะไม่อัปเดตอีก',()=>{S.sc=[];fix();S.cur=0;save(K,S);save('golfBeta.wzStep3',true);location.hash='';location.reload()});return}
+  if(id==='wzloc'){ask('ออกจากรอบออนไลน์ แล้วเล่นในเครื่องนี้แทน? สนาม ผู้เล่น และเดิมพัน ยังอยู่ · ลิงก์ที่ส่งไปแล้ว เพื่อนยังเปิดได้แต่จะไม่อัปเดตอีก',()=>{S.sc=[];fix();S.cur=0;save(K,S);save('golfBeta.wzStep3',true);location.hash='';location.reload()});return}
   if(id==='wzn'){if(WZ===1){if(!(S.course||'').trim()){toast('เลือกหรือพิมพ์ชื่อสนามก่อน');return}WZ=2;show('people',true)}else if(WZ===2){commitNames();WZ=3;show('wiz',true)}return}
   if(id==='wzl'){WZC=true;WZ=4;show('wiz',true);return}
   if(id==='wzo'){WZC=true;save('golfBeta.wzReady',true);createRound();return}
@@ -673,8 +683,8 @@ function wzAct(id){
 let V='play',HALF=null;
 function subT(){let d=S.date;try{d=new Date(S.date+'T00:00').toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short',year:'2-digit'})}catch(e){}$('cn').textContent=S.course||'ก๊วนเพื่อน';fitName();$('sub').textContent=d+(S.holes==9?' · '+(HA()?'9 หลัง':'9 แรก'):'');$('shdot').hidden=MODE==='local';const mb=$('mb');if(MODE==='local'){mb.hidden=true}else{mb.hidden=false;const k=MODE==='view'?'v':LOCKED?'l':'e';mb.className='mb mb-'+k;mb.innerHTML=(k==='v'?IC.eye+'ดูอย่างเดียว':k==='l'?IC.lock+'ล็อกแล้ว':IC.pen+'กรอกสกอร์')}}
 function render(){if(!HX().includes(S.cur))S.cur=HX()[0];subT();
-  ({play:rPlay,board:rBoard,money:rMoney,set:rSet,hist:rHist,course:rCourse,people:rPeople,wiz:rWiz})[V]();if((V==='people'||V==='board')&&!WZ)$('v-'+V).insertAdjacentHTML('afterbegin',`<div class="tabs2"><button data-pt="people" class="${V==='people'?'on':''}">ผู้เล่น</button><button data-pt="board" class="${V==='board'?'on':''}">อันดับ</button></div>`);if(V==='course'){ckR();watchCourses()}save(K,S)}
-function show(v,keep){if(RO&&v==='course')return;if(!keep)WZ=null;V=v;document.body.classList.toggle('fit',v==='play');for(const x of ['play','board','money','set','hist','course','people','wiz']){$('v-'+x).hidden=x!==v;if(x!==v&&(x==='set'||x==='course'||x==='people'||x==='wiz'))$('v-'+x).innerHTML=''}document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='hist'&&b.dataset.v==='set')||(v==='board'&&b.dataset.v==='people')||(v==='wiz'&&WZ===3&&b.id==='sh')));render();scrollTo(0,0)}
+  ({play:rPlay,board:rBoard,money:rMoney,set:rSet,hist:rHist,course:rCourse,people:rPeople,bet:rBet,wiz:rWiz})[V]();if((V==='people'||V==='board'||V==='bet')&&!WZ)$('v-'+V).insertAdjacentHTML('afterbegin',`<div class="tabs2"><button data-pt="people" class="${V==='people'?'on':''}">ผู้เล่น</button><button data-pt="board" class="${V==='board'?'on':''}">อันดับ</button><button data-pt="bet" class="${V==='bet'?'on':''}">ตั้งค่าเดิมพัน</button></div>`);if(V==='course'){ckR();watchCourses()}save(K,S)}
+function show(v,keep){if(RO&&v==='course')return;if(!keep)WZ=null;V=v;document.body.classList.toggle('fit',v==='play');for(const x of ['play','board','money','set','hist','course','people','bet','wiz']){$('v-'+x).hidden=x!==v;if(x!==v&&(x==='set'||x==='course'||x==='people'||x==='bet'||x==='wiz'))$('v-'+x).innerHTML=''}document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='hist'&&b.dataset.v==='set')||((v==='board'||v==='bet')&&b.dataset.v==='people')||(v==='wiz'&&WZ===3&&b.id==='sh')));render();scrollTo(0,0)}
 function ask(msg,ok){$('dlg').innerHTML=`<div class="dlg"><div class="card"><p>${msg}</p><div class="btns"><button class="sec" id="no">ยกเลิก</button><button class="pri" id="yes">ตกลง</button></div></div></div>`;
   $('no').onclick=()=>$('dlg').innerHTML='';$('yes').onclick=()=>{$('dlg').innerHTML='';ok()}}
 
@@ -692,10 +702,10 @@ function grpSave(){commitNames();const snap=grpSnap();inDlg(RO?'บันทึ�
   if(i>=0)ask('มีก๊วนชื่อ "'+esc(name)+'" อยู่แล้ว เขียนทับด้วยข้อมูลตอนนี้?',put);else put()})}
 function grpRen(i){const g=G[i];inDlg('เปลี่ยนชื่อก๊วน',g.name,name=>{if(G.some((x,k)=>k!==i&&x.name===name)){toast('มีชื่อนี้แล้ว');return}g.name=name;save(KG,G);render()})}
 function grpDel(i){const g=G[i];ask2('ลบก๊วน "'+esc(g.name)+'"? (ไม่กระทบรอบที่เล่นอยู่)','ลบ',()=>{const old=G.splice(i,1)[0];save(KG,G);render();undoBar('ลบก๊วนแล้ว',()=>{G.splice(i,0,old);save(KG,G);render()})})}
-function grpCard(){const ls=G.map((g,i)=>`<div class="grow"><button class="sec gl" data-gl="${i}"><b>${esc(g.name)}</b><small>${g.players.length} คน · ${g.bet&&g.bet.on?g.bet.amt+' ฿/หลุม':'ไม่คิดเงิน'}</small></button>${RO?'':`<button class="gi" data-gk="${i}" aria-label="ส่งก๊วนเป็นลิงก์">🔗</button><button class="gi" data-gr="${i}" aria-label="เปลี่ยนชื่อก๊วน">✏️</button><button class="gi" data-gx="${i}" aria-label="ลบก๊วน">🗑</button>`}</div>`).join('');
+function grpCard(){const ls=G.map((g,i)=>`<div class="grow"><button class="sec gl" data-gl="${i}"><b>${esc(g.name)}</b><small>${g.players.length} คน · ${g.bet&&g.bet.on?g.bet.amt+' point/หลุม':'ไม่มีเดิมพัน'}</small></button>${RO?'':`<button class="gi" data-gk="${i}" aria-label="ส่งก๊วนเป็นลิงก์">🔗</button><button class="gi" data-gr="${i}" aria-label="เปลี่ยนชื่อก๊วน">✏️</button><button class="gi" data-gx="${i}" aria-label="ลบก๊วน">🗑</button>`}</div>`).join('');
   if(RO)return `<div class="card"><h2>ก๊วน</h2><p class="mute" style="margin-top:0">เก็บผู้เล่นและเดิมพันของรอบนี้ไว้ในเครื่องของคุณ เอาไปใช้ตั้งรอบของตัวเองได้</p><button class="pri" id="gsave">บันทึกเป็นก๊วนในเครื่องนี้</button></div>`;
   return `<div class="card"><h2>ก๊วน</h2>${G.length?`<p class="mute" style="margin-top:0">แตะชื่อก๊วนเพื่อโหลดผู้เล่นและเดิมพันทั้งหมด</p>${ls}`:'<p class="mute" style="margin-top:0">ยังไม่มีก๊วน · ตั้งผู้เล่นและเดิมพันให้เรียบร้อย แล้วกดบันทึก ครั้งหน้าแตะครั้งเดียวจบ</p>'}<button class="sec" id="gsave" style="margin-top:8px;width:100%">บันทึกผู้เล่นและเดิมพันตอนนี้เป็นก๊วน</button></div>`}
-function resetAll(){ask2('ล้างผู้เล่นและเดิมพันทั้งหมด?<br><small class="mute">ผู้เล่นกลับเป็น ผู้เล่น 1–4 · ล้างเงินต่อหลุม แต้มต่อรายคู่ และสกอร์รอบนี้ · สนามและประวัติไม่ลบ</small>','ต่อไป',()=>
+function resetAll(){ask2('ล้างผู้เล่นและเดิมพันทั้งหมด?<br><small class="mute">ผู้เล่นกลับเป็น ผู้เล่น 1–4 · ล้างเดิมพัน แต้มต่อรายคู่ และสกอร์รอบนี้ · สนามและประวัติไม่ลบ</small>','ต่อไป',()=>
   ask2('แน่ใจไหม? กดแล้วจะล้างทันที','ล้างเลย',()=>{const old=cl({players:S.players,bet:S.bet,pair:S.pair,sc:S.sc,cur:S.cur,gname:S.gname});S.players=DEFP();S.bet=null;S.pair={};S.sc=[];S.cur=0;delete S.gname;fix();saveS();render();
     undoBar('ล้างผู้เล่นและเดิมพันแล้ว',()=>{Object.assign(S,old);fix();saveS();render();toast('กู้คืนแล้ว')})},true))}
 const b64e=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),b64d=t=>decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));
@@ -746,7 +756,7 @@ let devTap=0,devT=0;function devToggle(){const t=Date.now();if(t-devT>2500)devTa
 function donePrompt(){try{if(RO||S.dp||V!=='play')return;const hx=HX();if(!hx.every(j=>S.players.every((p,i)=>S.sc[i]&&S.sc[i][j]!=null)))return;S.dp=1;save(K,S);
   const r=stats().filter(x=>x.pl).sort((a,b)=>a.g-b.g),own=MODE!=='edit'||OWNER;
   $('dlg').innerHTML=`<div class="dlg"><div class="card" style="text-align:center"><h3>🏁 ครบ ${hx.length} หลุมแล้ว</h3><p style="margin:0 0 12px">${r.map((x,k)=>(k?'':'🏆 ')+esc(x.n)+' <b>'+x.g+'</b>').join(' · ')}</p>
-  ${own?`<button class="pri" id="dpS" style="width:100%;margin-bottom:8px">${MODE==='edit'?'จบรอบ (ล็อกสกอร์)':'บันทึกรอบ (จบรอบ)'}</button>`:''}<button class="sec" id="dpB" style="width:100%;margin-bottom:8px">ดูอันดับ / เงินก่อน</button><button class="sec" id="no" style="width:100%">${own?'ยังไม่จบ แก้สกอร์ต่อ':'ปิด'}</button></div></div>`;
+  ${own?`<button class="pri" id="dpS" style="width:100%;margin-bottom:8px">${MODE==='edit'?'จบรอบ (ล็อกสกอร์)':'บันทึกรอบ (จบรอบ)'}</button>`:''}<button class="sec" id="dpB" style="width:100%;margin-bottom:8px">ดูอันดับ / point ก่อน</button><button class="sec" id="no" style="width:100%">${own?'ยังไม่จบ แก้สกอร์ต่อ':'ปิด'}</button></div></div>`;
   $('no').onclick=()=>$('dlg').innerHTML='';$('dpB').onclick=()=>{$('dlg').innerHTML='';show('board')};
   if(own)$('dpS').onclick=()=>{$('dlg').innerHTML='';show('board');setTimeout(()=>{const f=$('finish');if(f){f.click();setTimeout(()=>{const y=$('yes');if(y)y.click()},50)}},100)}}catch(e){}}
 function fitName(){const e=$('cn');if(!e)return;e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth&&f>12){f-=0.5;e.style.fontSize=f+'px'}}
@@ -772,7 +782,7 @@ $('v-board').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.da
 var H_oninput=e=>{const t=e.target,d=t.dataset;
   if(t.id==='course')S.course=t.value;else if(t.id==='date')S.date=t.value;
   else if(d.pn!=null){}else if(d.ph!=null)S.players[+d.ph].h=Math.max(0,Math.min(54,+t.value||0));
-  else if(t.id==='bamt')S.bet.amt=Math.max(0,+t.value||0);else if(t.id==='bb')S.bet.b=Math.max(1,+t.value||1);else if(t.id==='be')S.bet.e=Math.max(1,+t.value||1);
+  else if(t.id==='bamt')S.bet.amt=Math.max(0,+t.value||0);else if(t.id==='bb')S.bet.b=Math.max(1,+t.value||1);else if(t.id==='be')S.bet.e=Math.max(1,+t.value||1);else if(t.id==='ska')S.bet.ska=Math.max(0,+t.value||0);
   else if(d.pv!=null){setPair(d.pv,null,+d.px,Math.max(0,+t.value||0))}
   else if(t.id==='cq'){cres();return}
   else if(d.par!=null&&+t.value){S.par[+d.par]=+t.value;ckR()}else if(d.si!=null&&+t.value){S.si[+d.si]=+t.value;ckR()}
@@ -783,6 +793,7 @@ function commitNames(){document.querySelectorAll('[data-pn]').forEach(x=>{const 
 var H_onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.pn!=null){e.preventDefault();commitNames();render();toast('อัปเดตชื่อแล้ว')}};
 var H_onchange=e=>{const t=e.target;if(t.dataset.pn!=null){commitNames();return}if(t.id==='holes'){setNH(t.value)}
   else if(t.id==='bon'){S.bet.on=t.checked;saveS()}
+  else if(t.id==='skon'){S.bet.sk=t.checked;if(S.bet.ska==null)S.bet.ska=S.bet.amt;saveS();render()}
   else if(t.dataset.pd){setPair(t.dataset.pd,+t.value,null,null);render()}
   };
 var H_onclick=e=>{const ml=e.target.closest('#mail');if(ml){e.preventDefault();location.href='mailto:'+['rerk.th','gmail.com'].join('@')+'?subject='+encodeURIComponent('แอปสกอร์กอล์ฟ');return}const b=e.target.closest('button');if(!b)return;
@@ -816,7 +827,7 @@ var H_onclick=e=>{const ml=e.target.closest('#mail');if(ml){e.preventDefault();l
   else if(b.dataset.del!=null&&S.players.length>1){const i=+b.dataset.del;ask('ลบ '+esc(S.players[i].n)+' และสกอร์ของเขา?',()=>{const id=S.players[i].id;for(const k in S.pair)if(k.split('|').includes(id))delete S.pair[k];S.players.splice(i,1);S.sc.splice(i,1);saveS();cset('sc/'+id,null);render()})}
   else if(b.id==='newr')ask('ล้างสกอร์ทั้งหมดของรอบนี้? (ผู้เล่นและ Par ยังอยู่)',()=>{S.sc=[];fix();S.cur=0;S.start=0;S.date=today();saveS();cset('sc',null);show('play')})};
 $('v-wiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wzj){wzJump(+b.dataset.wzj);return}if(b.dataset.sth!=null){S.start=+b.dataset.sth;saveS();rWiz();return}if(b.dataset.wzgo){WZ=+b.dataset.wzgo;show(WZ===1?'course':'people',true);return}if(b.id)wzAct(b.id)};
-for(const id of ['v-set','v-course','v-people']){const el=$(id);el.oninput=H_oninput;el.onkeydown=H_onkeydown;el.onchange=H_onchange;el.onclick=H_onclick}
+for(const id of ['v-set','v-course','v-people','v-bet']){const el=$(id);el.oninput=H_oninput;el.onkeydown=H_onkeydown;el.onchange=H_onchange;el.onclick=H_onclick}
 $('cnb').onclick=()=>{if(STANDALONE())return;goFull()};
 function openHelp(){const f=$('hlpf');if(!f.src)f.src='manual.html?emb=1';else try{f.contentWindow.location.hash=''}catch(e){f.src='manual.html?emb=1'}$('help').hidden=false}
 $('hlp').onclick=openHelp;$('wzb0').onclick=()=>{if(!RO)startWiz()};$('hlpx').onclick=()=>{$('help').hidden=true};
