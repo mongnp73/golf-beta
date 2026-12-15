@@ -62,6 +62,7 @@ body.fit.many .pls .ctl .sc{font-size:clamp(22px,3.4dvh,32px)!important;font-wei
 .fsn.fsm{align-items:center;padding-top:0}.fsl{border:0;border-top:1px solid #e5e5e5;margin:14px 0 12px}.fsb{display:flex;gap:8px;margin:4px 0 12px}.fsb button{flex:1;min-height:46px}.fsr8{width:34px;height:34px}.fsr8 svg{width:34px;height:34px}.fsr8 span{font-size:13px}.fsr8 .fsp{animation-duration:8s}
 .tmres small b.tcr{display:inline-block;font-size:12px;line-height:18px;min-width:18px;padding:0 5px;margin-left:2px;border-radius:9px;background:#fff;color:var(--g);text-align:center}
 .subh{margin:16px 0 4px;font-size:16px;padding-top:12px;border-top:1px solid #e5e5e5}
+#hlp{display:flex!important;flex-direction:column;gap:1px}#hlp svg{width:24px;height:24px}#hlpv{font-size:9px;line-height:1;opacity:.85;font-weight:600;white-space:nowrap}
 </style>
 </head>
 <body><div style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nb,62px) + 4px);z-index:99;background:#e8730c;color:#fff;font:700 12px sans-serif;padding:3px 8px;border-radius:999px;pointer-events:none;opacity:.92">🧪 BETA ทดสอบ</div>
@@ -109,7 +110,7 @@ body.ro #nav [data-v=course]{pointer-events:none}body.ro #nav [data-v=course]{op
 <button data-v="set" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 2.6h3.4l.5 2.6 1.6.9 2.5-.9 1.7 2.9-2 1.7v1.9l2 1.7-1.7 2.9-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-2.9 2-1.7v-1.9l-2-1.7 1.7-2.9 2.5.9 1.6-.9z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/></svg><small>Service</small></button>
 </div>
 </div>
-<h1 id="ttl"><div class="trow"><div class="tl"><button id="wzb0" aria-label="ตั้งค่ารอบใหม่ทีละขั้น"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L15 9"/><path d="M13.5 7.5l3 3"/><path d="M18 2.5v3M16.5 4h3M20.5 9v2M19.5 10h2M10 3v2M9 4h2" stroke="#ffd23f"/></svg></button></div><button id="cnb" aria-label="แตะเพื่อเปิดโหมดเต็มจอ"><span id="cn">ก๊วนเพื่อน</span></button><div class="tr"><button id="hlp" aria-label="คู่มือการใช้งาน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button></div></div><small><i id="dot" hidden></i><span id="mb" hidden></span><span id="sub"></span></small></h1>
+<h1 id="ttl"><div class="trow"><div class="tl"><button id="wzb0" aria-label="ตั้งค่ารอบใหม่ทีละขั้น"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L15 9"/><path d="M13.5 7.5l3 3"/><path d="M18 2.5v3M16.5 4h3M20.5 9v2M19.5 10h2M10 3v2M9 4h2" stroke="#ffd23f"/></svg></button></div><button id="cnb" aria-label="แตะเพื่อเปิดโหมดเต็มจอ"><span id="cn">ก๊วนเพื่อน</span></button><div class="tr"><button id="hlp" aria-label="คู่มือการใช้งาน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.2 5 7.6 4.5 4 4.8v13c3.6-.3 6.2.2 8 1.7 1.8-1.5 4.4-2 8-1.7v-13c-3.6-.3-6.2.2-8 1.7z"/><path d="M12 6.5v13"/></svg><small id="hlpv"></small></button></div></div><small><i id="dot" hidden></i><span id="mb" hidden></span><span id="sub"></span></small></h1>
 </header>
 
 <style>
@@ -461,7 +462,8 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='4.4-beta';const APPV='20261215015614';let updShown=false;
+const APPN='4.4-beta';const APPV='20261215015850';let updShown=false;
+try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
   d.querySelector('.x').onclick=()=>d.remove();d.querySelector('.go').onclick=()=>goUpd(j.v)}).catch(()=>{})}
@@ -473,7 +475,7 @@ function manUpd(){const o=$('vres'),b=$('vchk');if(!o)return;b.disabled=true;o.h
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{b.disabled=false;if(!$('vres'))return;
     if(!j||!j.v)throw 0;
     if(j.v===APPV||j.v<APPV){o.className='vres ok';o.innerHTML='✓ เป็นเวอร์ชันล่าสุดแล้ว'}
-    else{o.className='vres nw';o.innerHTML='🆕 มีเวอร์ชันใหม่ '+(j.n||'')+' · '+vFmt(j.v)+'<button class="pri" id="vgo">อัปเดตเลย</button>';$('vgo').onclick=()=>goUpd(j.v)}
+    else{o.className='vres nw';o.innerHTML='🆕 มีเวอร์ชันใหม่ '+(j.n||'')+'<button class="pri" id="vgo">อัปเดตเลย</button>';$('vgo').onclick=()=>goUpd(j.v)}
   }).catch(()=>{b.disabled=false;const o2=$('vres');if(o2){o2.className='vres er';o2.innerHTML='⚠️ ตรวจไม่ได้ ลองเช็กอินเทอร์เน็ตแล้วกดใหม่'}})}
 // ---------- full screen & install ----------
 const NUA=navigator.userAgent,IN_LINE=/\bLine\//i.test(NUA),IOS=/iPhone|iPad|iPod/.test(NUA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -631,7 +633,7 @@ function betCards(){return `<div class="card"><h2>กติกาเดิมพ
 function rBet(){$('v-bet').innerHTML=betCards();if(RO)document.querySelectorAll('#v-bet input,#v-bet select,#v-bet [data-tm]').forEach(x=>x.disabled=true)}
 function rSet(){
   const row=(id,ic,t,sub,cls)=>`<button class="mrow ${cls||''}" id="${id}"><i>${ic}</i><span>${t}${sub?`<small>${sub}</small>`:''}</span><b>›</b></button>`;
-  $('v-set').innerHTML=`<div class="card vcard"><div class="vrow"><div><div class="mute" style="font-size:13px">เวอร์ชันแอป</div><button id="apn" style="all:unset;font-size:22px;font-weight:700;cursor:default">${APPN}</button>${DEV()?'<span style="font-size:12px;margin-left:6px">🔧</span>':''}<div class="mute" style="font-size:12px;white-space:nowrap">${vFmt(APPV)}</div></div><button class="sec" id="vchk">ตรวจสอบอัปเดต</button></div><div id="vres" class="vres" hidden></div></div>
+  $('v-set').innerHTML=`<div class="card vcard"><div class="vrow"><div><div class="mute" style="font-size:13px">เวอร์ชันแอป</div><button id="apn" style="all:unset;font-size:22px;font-weight:700;cursor:default">${APPN}</button>${DEV()?'<span style="font-size:12px;margin-left:6px">🔧</span>':''}</div><button class="sec" id="vchk">ตรวจสอบอัปเดต</button></div><div id="vres" class="vres" hidden></div></div>
   ${MODE==='edit'?'<p class="mute" style="margin:12px 4px 0;font-size:13px">อยู่ในรอบออนไลน์ ทุกเครื่องจะเห็นการแก้ · จะเริ่มรอบใหม่ให้กดปุ่มแชร์ → ออกจากรอบนี้</p>':''}
   <div class="card mlist">${RO?'':row('wzgo','🪄','ตั้งค่ารอบใหม่ทีละขั้น','สนาม › ผู้เล่น › แชร์')}${RO||MODE==='edit'?'':row('newr','🔄','เริ่มรอบใหม่','ล้างสกอร์ ผู้เล่นและเดิมพันอยู่ครบ')}${row('goh','📋','ประวัติรอบที่ผ่านมา','')}${row('bkp','💾','สำรอง / ย้ายข้อมูล','ส่งออก-นำเข้า ประวัติและก๊วน')}${row('sts','📊','สถิติการใช้งาน','แอปถูกใช้กี่เครื่อง ออกรอบกี่รอบ')}</div>
   ${STANDALONE()?'':`<div class="card mlist">${row('inst','📲','ติดตั้งเป็นแอป','เปิดจากไอคอน เต็มจอทุกครั้ง')}${row('fs','⛶','เต็มจอ / ออกจากเต็มจอ','')}</div>`}
