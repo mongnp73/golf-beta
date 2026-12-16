@@ -190,7 +190,7 @@ body.sa #fsb{visibility:hidden}body.ro #wzb0{visibility:hidden}
 body.fit{height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
 body.fit header{flex:none;padding-top:max(6px,env(safe-area-inset-top))}
 body.fit #v-play{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;padding-bottom:6px}
-body.fit .hb2{flex:none;grid-template-columns:clamp(44px,13vw,64px) minmax(0,1fr) auto clamp(44px,13vw,64px)}
+body.fit .hb2{flex:none;grid-template-columns:clamp(44px,13vw,64px) minmax(0,1fr) clamp(96px,27vw,128px) clamp(44px,13vw,64px)}#allpar{width:100%;white-space:normal;line-height:1.15;padding:0 6px!important}
 body.fit .hb2 button{min-height:clamp(44px,6.2dvh,70px);font-size:clamp(22px,3.4dvh,34px)}
 body.fit .hb2 .t{font-size:clamp(20px,3.2dvh,34px)}body.fit .hb2 .t small{font-size:clamp(11px,1.6dvh,16px)}
 body.fit .hb2 #allpar{font-size:clamp(13px,1.8dvh,18px)}
@@ -465,7 +465,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];S.pt={};fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='5.6-beta';const APPV='20261216141221';let updShown=false;
+const APPN='5.6-beta';const APPV='20261216142146';let updShown=false;
 try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
