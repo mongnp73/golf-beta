@@ -65,13 +65,14 @@ body.fit.many .pls .ctl .sc{font-size:clamp(22px,3.4dvh,32px)!important;font-wei
 header h1{position:relative}#hlpv{position:absolute;right:12px;bottom:2px;font-size:11px;opacity:.7;font-weight:500;white-space:nowrap}
 .jkb{display:flex;align-items:center;gap:12px;margin:16px 0 4px;padding:12px 14px;border-radius:16px;background:#fff8dc;border:1px dashed #f0c84a}.jkb p{margin:0;font-size:14px;line-height:1.5;color:#5a4a00}.jkb b{color:#1a6b3c;font-size:15px}.jk{width:58px;height:58px;flex:none;transform-origin:50% 90%;animation:jkw 2.6s ease-in-out infinite}@keyframes jkw{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-10deg)}80%{transform:rotate(8deg)}90%{transform:rotate(-4deg)}}
 .mseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;background:var(--g2,#e3ece6);padding:5px;border-radius:14px}.mseg button{height:42px;border-radius:10px;border:0;font-size:16px;font-weight:700;background:transparent;color:var(--g)}.mseg button.on{background:#ffd23f;color:#0f5132}.ptm .sc.ptb{border:3px solid #d4a017!important;background:#fff8dc!important;color:#7a5b00!important}.pt0{color:#b8860b;font-weight:700}.olr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eee}.olr>div{min-width:0}.olr small{display:block;color:var(--mute);font-size:13px}.olr>b{font-size:18px;flex:none}
+.hp{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#ffd23f;box-shadow:0 0 0 1.5px #0f5132}.ptw{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#fff6d6;color:#7a5b00;font-weight:600;font-size:14px}
 </style>
 </head>
 <body><div style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nb,62px) + 4px);z-index:99;background:#e8730c;color:#fff;font:700 12px sans-serif;padding:3px 8px;border-radius:999px;pointer-events:none;opacity:.92">🧪 BETA ทดสอบ</div>
 <div id="splash" style="position:fixed;inset:0;z-index:50;background:#0f5132;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s;font-family:Prompt,system-ui,sans-serif;text-align:center;padding:24px">
 <svg viewBox="0 0 34 40" style="width:96px;height:112px"><rect x="6" y="2" width="2.5" height="36" fill="#fff"/><path d="M8.5 3 L30 9 L8.5 15Z" fill="#ffd23f"/><ellipse cx="7" cy="38" rx="7" ry="2" fill="#0007"/></svg>
 <div style="font-size:30px;font-weight:700;line-height:1.25">สกอร์กอล์ฟ<br>กับเพื่อน</div>
-<div style="font-size:18px;font-weight:600;background:#ffffff26;border-radius:999px;padding:4px 16px">เวอร์ชัน <b id="spvn">5.7-beta</b></div>
+<div style="font-size:18px;font-weight:600;background:#ffffff26;border-radius:999px;padding:4px 16px">เวอร์ชัน <b id="spvn">5.8-beta</b></div>
 <div style="position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));font-size:16px;opacity:.9;line-height:1.5">พัฒนาโดย <b>Rerk Yanil</b><br>© 2026</div>
 </div>
 <script>window.addEventListener('error',function(e){try{var d=document.getElementById('errbox')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'errbox'}));d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:9999;background:#b3261e;color:#fff;padding:10px 12px;border-radius:10px;font:13px/1.4 sans-serif;white-space:pre-wrap';d.textContent='⚠️ แอปมีข้อผิดพลาด (แคปหน้าจอนี้ส่งให้ผู้พัฒนา)\n'+(e.message||'')+'\n'+(e.filename||'').split('/').pop()+':'+(e.lineno||'')}catch(_){}});</script>
@@ -465,7 +466,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];S.pt={};fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='5.7-beta';const APPV='20261216142224';let updShown=false;
+const APPN='5.8-beta';const APPV='20261216142708';let updShown=false;
 try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
@@ -576,7 +577,7 @@ function rPlay(){
     $('v-play').innerHTML=tabs+lk+`<div class="cardv"><div class="mini"><table class="tot"><tr><th>ผู้เล่น</th>${hO?`<th>${esc(NN()?NN()[0]:'OUT')}</th>`:''}${hI?`<th>${esc(NN()?NN()[1]:'IN')}</th>`:''}<th>รวม</th><th>+/−</th>${BON(S)?'<th>point</th>':''}</tr>
     ${P.map((p,i)=>{const r=res[i];return `<tr><td>${esc(p.n)}</td>${hO?`<td>${out(i)||'-'}</td>`:''}${hI?`<td>${inn(i)||'-'}</td>`:''}<td><b>${r.g||'-'}</b></td><td>${r.pl?fmt(r.toPar):'-'}</td>${BON(S)?`<td class="${M.net[i]>0?'pos':M.net[i]<0?'neg':''}">${baht(M.net[i]).replace(' point','')}</td>`:''}</tr>`}).join('')}</table></div>${hO?`<div class="mini">${half(0,9,NN()?esc(NN()[0]):'OUT')}</div>`:''}${hI?`<div class="mini">${half(9,18,NN()?esc(NN()[1]):'IN')}</div>`:''}<div class="symleg">${sym(2,4)} อีเกิล ${sym(3,4)} เบอร์ดี้ ${sym(4,4)} พาร์ ${sym(5,4)} โบกี้</div>
     <p class="mute" style="text-align:center;margin:6px 0">แตะเลขหลุมเพื่อไปกรอก/แก้หลุมนั้น · ปัดขวาเพื่อกลับ</p></div>`+monb;return}
-  const s0=HX()[0],strip=`<div class="strip">${HX().map(k=>`<button data-h="${k}" class="${k===j?'cur ':''}${filled(k)?'ok':some(k)?'half':''}" aria-label="หลุม ${k+1}${(S.start||0)!==s0&&k===S.start?' หลุมเริ่ม':''}">${(S.start||0)!==s0&&k===S.start?'<i class="sth">▶</i>':''}${k+1}${!filled(k)&&some(k)?'<i class="hd"></i>':''}</button>`).join('')}</div>`;
+  const s0=HX()[0],strip=`<div class="strip">${HX().map(k=>`<button data-h="${k}" class="${k===j?'cur ':''}${filled(k)?'ok':some(k)?'half':''}" aria-label="หลุม ${k+1}${(S.start||0)!==s0&&k===S.start?' หลุมเริ่ม':''}">${(S.start||0)!==s0&&k===S.start?'<i class="sth">▶</i>':''}${k+1}${!filled(k)&&some(k)?'<i class="hd"></i>':''}${S.bet.ol&&filled(k)&&!ptOK(k)?'<i class="hp"></i>':''}</button>`).join('')}</div>`;
   $('v-play').innerHTML=tabs+`<div class="hb2"><button id="prev" aria-label="หลุมก่อนหน้า">‹</button><div class="t">หลุม ${j+1}<small>${NN()?esc(NN()[j<9?0:1])+' '+(j%9+1)+' · ':''}Par ${S.par[j]}</small></div><button id="allpar">${PMo()?'ทุกคน 2 พัต':'ทุกคน Par'}</button><button id="next" aria-label="หลุมถัดไป">›</button></div>
   ${S.bet.ol?`<div class="mseg"><button data-pm="0" class="${PMo()?'':'on'}">สกอร์</button><button data-pm="1" class="${PMo()?'on':''}">พัต ⛳</button></div>`:''}
   <div class="pls${PMo()?' ptm':''}">${P.map((p,i)=>{const s=PMo()?PTv(i,j):S.sc[i][j],r=res[i];if(PMo()){const tp=(S.pt&&S.pt[p.id]||[]).reduce((a,x)=>a+(x||0),0);return `<div class="pl"><div class="nm">${esc(p.n)}<small class="tl">สกอร์ ${S.sc[i][j]??'–'} · พัตรวม ${tp}${s===0?' · <span class="pt0">ชิพลง!</span>':''}</small></div>
@@ -584,6 +585,7 @@ function rPlay(){
     <div class="ctl"><button data-p="${i}" data-d="-1" aria-label="ลด">−</button><button data-s="${i}" class="sc ${s==null?'nil':badge(s,S.par[j])}" aria-label="${s==null?'ยังไม่กรอก แตะเพื่อลง Par':'แตะเพื่อล้าง'}">${s==null?'–':s}</button><button data-p="${i}" data-d="1" aria-label="เพิ่ม">+</button></div></div>`}).join('')}</div>
   ${lk}${strip}${monb}`;
 }
+const ptOK=k=>S.players.every((p,i)=>PTv(i,k)!=null);
 const PMo=()=>!!(S.bet&&S.bet.ol&&PM);
 function rBoard(){
   const res=stats(),M=money(),ord=[...res].sort((x,y)=>(x.pl?x.toPar:999)-(y.pl?y.toPar:999)||y.pl-x.pl);let rk=0,prev=null;
@@ -814,7 +816,7 @@ async function stShow(){busy('กำลังโหลดสถิติ…');tr
 let devTap=0,devT=0;function devToggle(){const t=Date.now();if(t-devT>2500)devTap=0;devT=t;if(++devTap<7)return;devTap=0;const on=!DEV();localStorage.setItem('golfBeta.dev',on?'1':'0');toast(on?'🔧 โหมดผู้พัฒนา: เครื่องนี้ไม่ถูกนับสถิติ':'ปิดโหมดผู้พัฒนาแล้ว เครื่องนี้ถูกนับตามปกติ');render()}
 function donePrompt(){try{if(RO||S.dp||V!=='play')return;const hx=HX();if(!hx.every(j=>S.players.every((p,i)=>S.sc[i]&&S.sc[i][j]!=null)))return;S.dp=1;save(K,S);
   const r=stats().filter(x=>x.pl).sort((a,b)=>a.g-b.g),own=MODE!=='edit'||OWNER;
-  $('dlg').innerHTML=`<div class="dlg"><div class="card" style="text-align:center"><h3>🏁 ครบ ${hx.length} หลุมแล้ว</h3><p style="margin:0 0 12px">${r.map((x,k)=>(k?'':'🏆 ')+esc(x.n)+' <b>'+x.g+'</b>').join(' · ')}</p>
+  $('dlg').innerHTML=`<div class="dlg"><div class="card" style="text-align:center"><h3>🏁 ครบ ${hx.length} หลุมแล้ว</h3>${S.bet.ol&&hx.some(k=>!ptOK(k))?`<p class="ptw">⚠️ ยังไม่ได้กรอกพัต หลุม ${hx.filter(k=>!ptOK(k)).map(k=>k+1).join(', ')}</p>`:''}<p style="margin:0 0 12px">${r.map((x,k)=>(k?'':'🏆 ')+esc(x.n)+' <b>'+x.g+'</b>').join(' · ')}</p>
   ${own?`<button class="pri" id="dpS" style="width:100%;margin-bottom:8px">${MODE==='edit'?'จบรอบ (ล็อกสกอร์)':'บันทึกรอบ (จบรอบ)'}</button>`:''}<button class="sec" id="dpB" style="width:100%;margin-bottom:8px">ดูอันดับ / point ก่อน</button><button class="sec" id="no" style="width:100%">${own?'ยังไม่จบ แก้สกอร์ต่อ':'ปิด'}</button></div></div>`;
   $('no').onclick=()=>$('dlg').innerHTML='';$('dpB').onclick=()=>{$('dlg').innerHTML='';show('board')};
   if(own)$('dpS').onclick=()=>{$('dlg').innerHTML='';show('board');setTimeout(()=>{const f=$('finish');if(f){f.click();setTimeout(()=>{const y=$('yes');if(y)y.click()},50)}},100)}}catch(e){}}
