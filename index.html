@@ -388,7 +388,7 @@ const COURSES=[
 let CC={};
 const allC=()=>{const m={};COURSES.forEach(c=>m[c.id]=Object.assign({},c));for(const k in CC)if(CC[k]&&CC[k].n)m[k]=Object.assign({},m[k]||{},CC[k],{id:k});
   const out=Object.values(m);C.forEach(c=>{if(!out.some(x=>x.n===c.n))out.push({id:'local-'+c.n,n:c.n,par:c.par,si:c.si,src:'บันทึกในเครื่องนี้'})});return out};
-const norm=t=>String(t||'').toLowerCase().replace(/\s+/g,'');
+const norm=t=>String(t||'').toLowerCase().replace(/\s+/g,'').replace(/^สนาม|กอล์ฟคลับ|กอล์ฟ|golfclub|golf|club/g,'').replace(/ร์|์|ฺ/g,'');
 let S=load(K,null)||fresh(),H=load(KH,[]),C=load(KC,[]),G=load(KG,[]);
 const IC={pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
 eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -463,7 +463,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='5.5-beta';const APPV='20261216134330';let updShown=false;
+const APPN='5.5-beta';const APPV='20261216134612';let updShown=false;
 try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
