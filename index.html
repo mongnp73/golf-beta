@@ -68,6 +68,7 @@ header h1{position:relative}#hlpv{position:absolute;right:12px;bottom:2px;font-s
 .hp{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#ffd23f;box-shadow:0 0 0 1.5px #0f5132}.ptw{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#fff6d6;color:#7a5b00;font-weight:600;font-size:14px}
 .pl .nm small.tl{line-height:20px!important;min-height:20px}
 input:not([type=checkbox]):not([type=radio]),select,textarea{border:2px solid #8aa596!important;background:#fff!important;color:#111}input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{border-color:var(--g)!important;outline:3px solid #ffd23f;outline-offset:1px}input::placeholder{color:#8a948f}
+html.fitr{overflow:hidden;height:100%}body.fit{height:var(--vh,100dvh)!important;max-height:var(--vh,100dvh)}
 </style>
 </head>
 <body><div style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nb,62px) + 4px);z-index:99;background:#e8730c;color:#fff;font:700 12px sans-serif;padding:3px 8px;border-radius:999px;pointer-events:none;opacity:.92">🧪 BETA ทดสอบ</div>
@@ -468,7 +469,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];S.pt={};fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='5.15-beta';const APPV='20261217021723';let updShown=false;
+const APPN='5.15-beta';const APPV='20261217025444';let updShown=false;
 try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
@@ -752,7 +753,7 @@ let V='play',HALF=null;
 function subT(){let d=S.date;try{d=new Date(S.date+'T00:00').toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short',year:'2-digit'})}catch(e){}$('cn').textContent=S.course||'ก๊วนเพื่อน';fitName();$('sub').textContent=d+(S.holes==9?' · '+(NN()?NN()[HA()?1:0]:(HA()?'9 หลัง':'9 แรก')):'');$('shdot').hidden=MODE==='local';const mb=$('mb');if(MODE==='local'){mb.hidden=true}else{mb.hidden=false;const k=MODE==='view'?'v':LOCKED?'l':'e';mb.className='mb mb-'+k;mb.innerHTML=(k==='v'?IC.eye+'ดูอย่างเดียว':k==='l'?IC.lock+'ล็อกแล้ว':IC.pen+'กรอกสกอร์')}}
 function render(){if(!HX().includes(S.cur))S.cur=HX()[0];subT();
   ({play:rPlay,board:rBoard,money:rMoney,set:rSet,hist:rHist,course:rCourse,people:rPeople,bet:rBet,wiz:rWiz})[V]();if((V==='people'||V==='board'||V==='bet')&&!WZ)$('v-'+V).insertAdjacentHTML('afterbegin',`<div class="tabs2"><button data-pt="people" class="${V==='people'?'on':''}">ผู้เล่น</button><button data-pt="board" class="${V==='board'?'on':''}">อันดับ</button><button data-pt="bet" class="${V==='bet'?'on':''}">ตั้งค่าเดิมพัน</button></div>`);if(V==='course'){ckR();watchCourses()}save(K,S)}
-function show(v,keep){if(RO&&v==='course')return;if(!keep)WZ=null;V=v;document.body.classList.toggle('fit',v==='play');for(const x of ['play','board','money','set','hist','course','people','bet','wiz']){$('v-'+x).hidden=x!==v;if(x!==v&&(x==='set'||x==='course'||x==='people'||x==='bet'||x==='wiz'))$('v-'+x).innerHTML=''}document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='hist'&&b.dataset.v==='set')||((v==='board'||v==='bet')&&b.dataset.v==='people')||(v==='wiz'&&WZ===3&&b.id==='sh')));render();scrollTo(0,0)}
+function show(v,keep){if(RO&&v==='course')return;if(!keep)WZ=null;V=v;document.body.classList.toggle('fit',v==='play');document.documentElement.classList.toggle('fitr',v==='play');for(const x of ['play','board','money','set','hist','course','people','bet','wiz']){$('v-'+x).hidden=x!==v;if(x!==v&&(x==='set'||x==='course'||x==='people'||x==='bet'||x==='wiz'))$('v-'+x).innerHTML=''}document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='hist'&&b.dataset.v==='set')||((v==='board'||v==='bet')&&b.dataset.v==='people')||(v==='wiz'&&WZ===3&&b.id==='sh')));render();scrollTo(0,0)}
 function ask(msg,ok){$('dlg').innerHTML=`<div class="dlg"><div class="card"><p>${msg}</p><div class="btns"><button class="sec" id="no">ยกเลิก</button><button class="pri" id="yes">ตกลง</button></div></div></div>`;
   $('no').onclick=()=>$('dlg').innerHTML='';$('yes').onclick=()=>{$('dlg').innerHTML='';ok()}}
 
@@ -830,6 +831,10 @@ function donePrompt(){try{if(RO||S.dp||V!=='play')return;const hx=HX();if(!hx.ev
 function fitName(){const e=$('cn');if(!e)return;e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth&&f>12){f-=0.5;e.style.fontSize=f+'px'}}
 addEventListener('resize',()=>fitName());
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+function setVH(){document.documentElement.style.setProperty('--vh',(window.visualViewport&&!document.activeElement.matches('input,select,textarea')?Math.round(visualViewport.height):innerHeight)+'px')}setVH();
+function unsink(){setVH();if(typeof V!=='undefined'&&V==='play'&&!document.activeElement.matches('input,select,textarea')&&(scrollY||document.scrollingElement.scrollTop))scrollTo(0,0)}
+['resize','orientationchange','fullscreenchange','focusout','visibilitychange'].forEach(ev=>(ev==='fullscreenchange'||ev==='visibilitychange'?document:window).addEventListener(ev,()=>{setTimeout(unsink,150);setTimeout(unsink,600)}));
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(unsink,200));
 function fsHint(){if(STANDALONE()||document.fullscreenElement||IN_LINE||IOS||!document.documentElement.requestFullscreen)return;
   let k=0;try{k=+localStorage.getItem('golfBeta.fsHintN')||0;localStorage.setItem('golfBeta.fsHintN',k+1)}catch(e){}
   if(k<3){const o=document.createElement('div');o.className='fsn fsm';o.innerHTML=`<div class="fsc"><div class="fsi">⛶</div><b>แตะชื่อสนามเพื่อเปิดโหมดเต็มจอ</b><hr class="fsl"><p style="margin:0 0 4px"><b style="font-size:16px;color:#222">📲 อยากเต็มจอตลอดเวลา</b><br><small style="color:#888">Android + Chrome</small></p><p>ติดตั้งเป็นแอป: แตะ <b style="font-size:inherit;color:#222">⋮</b> มุมขวาบน › <b style="font-size:inherit;color:#222;white-space:nowrap">เพิ่มลงในหน้าจอหลัก</b> หรือ <b style="font-size:inherit;color:#222">ติดตั้งแอป</b></p><div class="fsb">${instEv?'<button class="pri" id="fsi1">ติดตั้งเลย</button>':''}<button class="sec" id="fsok">เข้าใจแล้ว</button></div><div class="fsr fsr8"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/><circle class="fsp" cx="18" cy="18" r="16"/></svg><span>8</span></div></div>`;
