@@ -482,7 +482,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];S.pt={};fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='5.19-beta';const APPV='20261217152205';let updShown=false;
+const APPN='5.19-beta';const APPV='20261217153124';let updShown=false;
 try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
@@ -673,8 +673,8 @@ function rSet(){
   const row=(id,ic,t,sub,cls)=>`<button class="mrow ${cls||''}" id="${id}"><i>${ic}</i><span>${t}${sub?`<small>${sub}</small>`:''}</span><b>›</b></button>`;
   $('v-set').innerHTML=`<div class="card vcard"><div class="vrow"><div><div class="mute" style="font-size:13px">เวอร์ชันแอป</div><button id="apn" style="all:unset;font-size:22px;font-weight:700;cursor:default">${APPN}</button>${DEV()?'<span style="font-size:12px;margin-left:6px">🔧</span>':''}</div><button class="sec" id="vchk">ตรวจสอบอัปเดต</button></div><div id="vres" class="vres" hidden></div></div>
   ${MODE==='edit'?'<p class="mute" style="margin:12px 4px 0;font-size:13px">อยู่ในรอบออนไลน์ ทุกเครื่องจะเห็นการแก้ · จะเริ่มรอบใหม่ให้กดปุ่มแชร์ → ออกจากรอบนี้</p>':''}
-  <div class="card mlist">${RO?'':row('wzgo','🪄','ตั้งค่ารอบใหม่ทีละขั้น','สนาม › ผู้เล่น › แชร์')}${RO||MODE==='edit'?'':row('newr','🔄','เริ่มรอบใหม่','ล้างสกอร์ ผู้เล่นและเดิมพันอยู่ครบ')}${row('goh','📋','ประวัติรอบที่ผ่านมา','')}${row('bkp','💾','สำรอง / ย้ายข้อมูล','ส่งออก-นำเข้า ประวัติและก๊วน')}${row('sts','📊','สถิติการใช้งาน','แอปถูกใช้กี่เครื่อง ออกรอบกี่รอบ')}</div>
-  ${STANDALONE()?'':`<div class="card mlist">${row('inst','📲','ติดตั้งเป็นแอป','เปิดจากไอคอน เต็มจอทุกครั้ง')}${row('fbk','💬','ส่งความเห็นถึงผู้พัฒนา','ติชม แจ้งปัญหา ขอสนาม ส่งทางอีเมล')}${row('fs','⛶','เต็มจอ / ออกจากเต็มจอ','')}</div>`}
+  <div class="card mlist">${RO?'':row('wzgo','🪄','ตั้งค่ารอบใหม่ทีละขั้น','สนาม › ผู้เล่น › แชร์')}${RO||MODE==='edit'?'':row('newr','🔄','เริ่มรอบใหม่','ล้างสกอร์ ผู้เล่นและเดิมพันอยู่ครบ')}${row('goh','📋','ประวัติรอบที่ผ่านมา','')}${row('bkp','💾','สำรอง / ย้ายข้อมูล','ส่งออก-นำเข้า ประวัติและก๊วน')}${row('sts','📊','สถิติการใช้งาน','แอปถูกใช้กี่เครื่อง ออกรอบกี่รอบ')}${row('fbk','💬','ส่งความเห็นถึงผู้พัฒนา','ติชม แจ้งปัญหา ขอสนาม ส่งทางอีเมล')}</div>
+  ${STANDALONE()?'':`<div class="card mlist">${row('inst','📲','ติดตั้งเป็นแอป','เปิดจากไอคอน เต็มจอทุกครั้ง')}${row('fs','⛶','เต็มจอ / ออกจากเต็มจอ','')}</div>`}
   ${RO||MODE!=='local'?'':`<div class="card mlist" style="margin-top:22px">${row('rsta','🗑','ล้างผู้เล่นและเดิมพันทั้งหมด','ยืนยัน 2 ครั้ง · เลิกทำได้ 10 วินาที','red')}</div>`}
   <div class="card" style="text-align:center"><h2 style="font-size:16px;margin-bottom:4px">เกี่ยวกับแอป</h2><p style="margin:0">สกอร์กอล์ฟกับเพื่อน</p><p style="margin:0">พัฒนาโดย <b>Rerk Yanil</b></p><p style="margin:0"><a href="#" id="mail" style="color:inherit">Mong.Np73<span>@</span>gmail.com</a></p><p class="mute" style="margin:4px 0 0">© 2026</p></div>`;
 }
