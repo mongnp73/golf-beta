@@ -467,7 +467,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];S.pt={};fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='5.12-beta';const APPV='20261217014726';let updShown=false;
+const APPN='5.12-beta';const APPV='20261217014904';let updShown=false;
 try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
@@ -618,7 +618,7 @@ function rCourse(){
   <label class="mute">วันที่</label><input id="date" type="date" value="${esc(S.date)}">${RO?'':`<label class="mute">เล่นกี่หลุม</label><div class="nhseg">${[['18','18 หลุม'],['9','9 แรก<small>'+(NN()?esc(NN()[0]):'1–9')+'</small>'],['9b','9 หลัง<small>'+(NN()?esc(NN()[1]):'10–18')+'</small>']].map(([v,t])=>`<button data-nh="${v}" class="${NHV()===v?'on':''}">${t}</button>`).join('')}</div>`}</div>
   <div class="card" id="ck"></div>
   <div class="parsum" id="parsum"></div><div class="card" id="parcard"></div>
-  <div class="card btns"><button class="pri" id="savec" style="line-height:1.3">บันทึกสนามนี้เข้าคลัง<br><small style="font-weight:400;font-size:.8em;opacity:.9">(ยืนยันว่าถูกต้อง)</small></button></div>${WZ===1?wzFoot(1):''}`;
+  <div class="card btns"><button class="pri" id="savec" style="line-height:1.3">บันทึกสนามนี้เข้าคลัง<br><small style="font-weight:400;font-size:.8em;opacity:.9">(ยืนยันว่าถูกต้อง)</small></button></div><div id="cdel"></div>${WZ===1?wzFoot(1):''}`;cdelR()
 }
 function rPeople(){
   $('v-people').innerHTML=`${WZ===2?wzBar(2):''}${RO?'<div class="card"><p class="mute" style="margin:0">ดูอย่างเดียว · แก้ได้เฉพาะเครื่องที่กรอกสกอร์ และรอบที่ยังไม่ล็อก</p></div>':''}${grpCard()}<div class="card"><h2>ผู้เล่น</h2><p class="mute" style="margin:0">พิมพ์ชื่อแล้วกด "อัปเดตชื่อ"</p>
@@ -668,6 +668,11 @@ function chk(){const n=S.holes,ix=HX().filter(isSet),P=ix.map(j=>S.par[j]),sum=a
   if(P.some(x=>x<3||x>6))w.push('มีหลุมที่ Par ไม่อยู่ระหว่าง 3–6');
   if(n===18&&filled===18&&(tot<68||tot>73))w.push('Par รวม '+tot+' ผิดปกติ (สนามทั่วไป 70–72)');
   return{tot,out,inn,p3:cnt(3),p4:cnt(4),p5:cnt(5),w,filled,n}}
+function cdelR(){const e=$('cdel');if(!e)return;const id=S.cid||'',loc=id.startsWith('local-'),lib=CC[id]&&!COURSES.some(c=>c.id===id),mine=lib&&CC[id].uid&&CC[id].uid===load('golfBeta.uid',''),can=!RO&&(loc||(lib&&(DEV()||mine)));
+  e.innerHTML=can?`<div class="card"><button class="sec" id="cdelb" style="width:100%;color:#c0392b;border:1px solid #e6b0aa">🗑 ลบสนามนี้${loc?' (เฉพาะเครื่องนี้)':' ออกจากคลัง'}</button><p class="mute" style="margin:6px 0 0;font-size:13px">${loc?'สนามนี้อยู่แค่ในเครื่องนี้':'ลบแล้วจะหายจากเครื่องทุกคน'}${DEV()&&!mine&&lib?' · โหมดผู้พัฒนา':''}</p></div>`:'';
+  if(!can)return;$('cdelb').onclick=()=>ask('ลบสนาม "'+(curC()?curC().n:S.course)+'"?'+(loc?'':'<br><small>ทุกคนจะไม่เห็นสนามนี้ในการค้นหาอีก (รอบที่เล่นไปแล้วไม่หาย)</small>'),()=>ask2('แน่ใจไหม? ลบแล้วกู้คืนไม่ได้','ลบเลย',async()=>{
+    if(loc){C=C.filter(c=>'local-'+c.n!==id);save(KC,C);S.cid='';saveS();toast('ลบแล้ว');render();return}
+    busy('กำลังลบ…');try{await loadFB();await signIn();await db.ref('courses/'+id).remove();delete CC[id];S.cid='';saveS();busy('');toast('ลบออกจากคลังแล้ว');render()}catch(er){busy('');toast('ลบไม่สำเร็จ ('+(er&&er.code||er)+')')}},true))}
 function curC(){return allC().find(c=>c.id===S.cid)}
 function ckR(){const e=$('ck');if(!e)return;const k=chk(),c=curC(),st=c&&c.ok?`<b class="pos">ยืนยันแล้ว</b> โดย ${esc(c.by||'-')} · ${esc(c.at||'')}`:S.cid?`<b class="neg">ยังไม่ยืนยัน</b>${c&&c.src?' · ข้อมูลจาก '+esc(c.src):''}`:'<b>สนามที่ตั้งเอง</b>';
   e.innerHTML=`<h2>ตรวจสอบสนาม</h2><p class="mute" style="margin:0 0 6px">${S.cid?esc(c?c.n:S.course)+' · ':''}${st}</p>
@@ -687,15 +692,15 @@ function cres(){const raw=(($('cq')||{}).value||'').trim(),q=norm(raw),e=$('cres
   :`<div class="nf"><b>ไม่เจอในคลัง ไม่เป็นไร 🙂</b><p style="margin:4px 0 10px">ตั้งสนาม "${esc(raw)}" เองได้ใน 1 นาที แค่แตะ Par ทีละหลุม</p><button class="pri" data-newc="${esc(raw)}" style="width:100%;min-height:50px">ตั้งสนามนี้เอง ›</button></div>`}
 function pickCourse(id,ok){const c=allC().find(x=>x.id===id);if(!c)return;if(!ok&&S.sc.some(r=>r&&r.some(v=>v!=null))){ask('รอบนี้กรอกสกอร์ไปแล้ว ถ้าเปลี่ยนเป็น '+esc(c.n)+' Par จะเปลี่ยนและผล point จะคำนวณใหม่ เปลี่ยนสนามไหม?',()=>pickCourse(id,true));return}S.cid=id;S.course=c.n;S.holes=18;S.par=Array.from({length:18},(_,j)=>c.par[j]||4);S.si=Array.from({length:18},(_,j)=>c.si[j]||j+1);delete S.ps;saveS();render();toast('ใส่ Par ของ '+c.n+' แล้ว')}
 let ccOn=false;
-function watchCourses(){if(ccOn)return;ccOn=true;loadFB().then(()=>db.ref('courses').on('value',s=>{CC=s.val()||{};if(V==='course'){ckR();cres()}},()=>{})).catch(()=>{ccOn=false})}
+function watchCourses(){if(ccOn)return;ccOn=true;loadFB().then(()=>db.ref('courses').on('value',s=>{CC=s.val()||{};if(V==='course'){ckR();cres();cdelR()}},()=>{})).catch(()=>{ccOn=false})}
 function saveCourse(){const n=S.course.trim();if(!n){toast('ใส่ชื่อสนามก่อน');return}
   const k=chk();if(k.filled<k.n){toast('กรอก Par ให้ครบ '+k.n+' หลุมก่อน (ยังขาด '+(k.n-k.filled)+')');const c=$('parcard');if(c)c.scrollIntoView({behavior:'smooth'});return}if(k.w.length&&!confirmBad){confirmBad=true;toast('ยังมีจุดผิดปกติ ถ้าแน่ใจว่าถูก กดบันทึกอีกครั้ง');return}
   const me=load('golfBeta.me','');
   $('dlg').innerHTML=`<div class="dlg"><div class="card"><h3>บันทึกสนามเข้าคลัง</h3><p class="mute">ทุกคนที่ใช้แอปจะเห็นสนามนี้ ใส่ชื่อของคุณเพื่อบอกว่าใครเป็นคนตรวจ</p><input id="who" value="${esc(me)}" placeholder="ชื่อผู้ตรวจ"><div class="btns"><button class="sec" id="no">ยกเลิก</button><button class="pri" id="yes">บันทึก</button></div></div></div>`;
   $('no').onclick=()=>busy('');
   $('yes').onclick=async()=>{const who=$('who').value.trim()||'ไม่ระบุ';save('golfBeta.me',who);busy('กำลังบันทึก…');
-    try{await loadFB();await signIn();const c=curC();let id=S.cid&&!S.cid.startsWith('local-')&&c&&c.n===n?S.cid:(norm(n).replace(/[^a-z0-9ก-๙]/g,'').slice(0,30)||'c')+'-'+rnd(4);
-      await db.ref('courses/'+id).set({n,th:(c&&c.id===id&&c.th)||'',a:(c&&c.id===id&&c.a)||'',src:(c&&c.id===id&&c.src)||'ผู้ใช้',par:S.par.slice(0,18),si:S.si.slice(0,18),holes:S.holes,ok:true,by:who,at:today()});
+    try{await loadFB();const myu=await signIn();save('golfBeta.uid',myu);const c=curC();let id=S.cid&&!S.cid.startsWith('local-')&&c&&c.n===n?S.cid:(norm(n).replace(/[^a-z0-9ก-๙]/g,'').slice(0,30)||'c')+'-'+rnd(4);
+      await db.ref('courses/'+id).set({n,th:(c&&c.id===id&&c.th)||'',a:(c&&c.id===id&&c.a)||'',src:(c&&c.id===id&&c.src)||'ผู้ใช้',par:S.par.slice(0,18),si:S.si.slice(0,18),holes:S.holes,ok:true,by:who,at:today(),uid:(CC[id]&&CC[id].uid)||myu});
       S.cid=id;delete S.ps;confirmBad=false;saveS();busy('');toast('บันทึกเข้าคลังแล้ว');render()}catch(e){busy('');toast('บันทึกไม่สำเร็จ ('+(e&&e.code||e)+')')}}}
 let confirmBad=false;
 const short=t=>{let g;try{g=[...new Intl.Segmenter('th',{granularity:'grapheme'}).segment(t)].map(x=>x.segment)}catch(e){g=[...t]}return esc(g.length>5?g.slice(0,3).join('')+'…'+g[g.length-1]:t)};
