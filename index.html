@@ -70,6 +70,7 @@ header h1{position:relative}#hlpv{position:absolute;right:12px;bottom:2px;font-s
 input:not([type=checkbox]):not([type=radio]),select,textarea{border:2px solid #8aa596!important;background:#fff!important;color:#111}input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{border-color:var(--g)!important;outline:3px solid #ffd23f;outline-offset:1px}input::placeholder{color:#8a948f}
 html.fitr{overflow:hidden;height:100%;background:var(--g)}body.fit{height:var(--vh,100dvh)!important;max-height:var(--vh,100dvh)}
 .bsum{display:flex;align-items:center;justify-content:space-between;gap:10px}.bsum>div{min-width:0}.bsum small{display:block;color:var(--mute);font-size:14px;line-height:1.4}.bsum button{flex:none;width:auto;padding:0 14px;min-height:44px}
+.nkc h3{margin:10px 0 6px;font-size:16px}.nkrow{display:grid;grid-template-columns:1fr;gap:8px}.nkrow button{min-height:56px;border-radius:12px;border:0;background:var(--g2);font-size:19px;font-weight:700;color:var(--g);text-align:center;padding:6px 14px;line-height:1.25}.nkrow button.on{background:var(--g);color:#fff}.nkt{margin:10px 0 0;font-size:14px;color:#3d4a43}
 </style>
 </head>
 <body><div style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nb,62px) + 4px);z-index:99;background:#e8730c;color:#fff;font:700 12px sans-serif;padding:3px 8px;border-radius:999px;pointer-events:none;opacity:.92">🧪 BETA ทดสอบ</div>
@@ -392,8 +393,19 @@ const COURSES=[
  Object.assign({id:'uniland-bc',n:'Uniland Golf (B+C)',th:'ยูนิแลนด์ นครปฐม B+C',a:'uniland',src:'GolfPass / AllSquare'},nine(UB[0],UB[1],UC[0],UC[1])),
  Object.assign({id:'uniland-ca',n:'Uniland Golf (C+A)',th:'ยูนิแลนด์ นครปฐม C+A',a:'uniland',src:'GolfPass / AllSquare'},nine(UC[0],UC[1],UA[0],UA[1]))];
 let CC={};
-const allC=()=>{const m={};COURSES.forEach(c=>m[c.id]=Object.assign({},c));for(const k in CC)if(CC[k]&&CC[k].n)m[k]=Object.assign({},m[k]||{},CC[k],{id:k});
+const allC0=()=>{const m={};COURSES.forEach(c=>m[c.id]=Object.assign({},c));for(const k in CC)if(CC[k]&&CC[k].n)m[k]=Object.assign({},m[k]||{},CC[k],{id:k});
   const out=Object.values(m);C.forEach(c=>{if(!out.some(x=>x.n===c.n))out.push({id:'local-'+c.n,n:c.n,par:c.par,si:c.si,src:'บันทึกในเครื่องนี้'})});return out};
+const NRE=/^(.*?)\s*\(([^()+]+)\+([^()]+)\)\s*$/;
+function ninesOf(L){const o={};L.forEach(c=>{const m=NRE.exec(c.n||'');if(!m||!c.par||c.par.length<18)return;const b=m[1].trim(),x=m[2].trim(),y=m[3].trim(),g=o[b]||(o[b]={th:c.th,a:c.a,src:c.src,n:{}});if(!g.n[x])g.n[x]=c.par.slice(0,9);if(!g.n[y])g.n[y]=c.par.slice(9,18)});return o}
+const allC=()=>{const L=allC0(),N=ninesOf(L),have=new Set(L.map(c=>c.n)),v=[];for(const b in N){const ks=Object.keys(N[b].n);if(ks.length<3)continue;for(const x of ks)for(const y of ks){const n=b+' ('+x+'+'+y+')';if(have.has(n))continue;v.push({id:'nk:'+b+'|'+x+'|'+y,n,th:(N[b].th||'').replace(/\S*\+\S*$/,'')+' '+x+'+'+y,a:N[b].a,src:N[b].src,par:N[b].n[x].concat(N[b].n[y]),si:Array.from({length:18},(_,j)=>j+1),v:1})}}return L.concat(v)};
+const clubOf=n=>{const m=NRE.exec(n||'');return m?m[1].trim():null};
+function nkInfo(){const b=clubOf(S.course);if(!b)return null;const N=ninesOf(allC0())[b];if(!N||Object.keys(N.n).length<3)return null;return{b,ks:Object.keys(N.n)}}
+function nkSet(a,c){const I=nkInfo();if(!I)return;const hs=S.holes,h0=S.h0;S.nk={a,c:c||null};const y=c||a,n=I.b+' ('+a+'+'+y+')',x=allC().find(q=>q.n===n);if(!x)return;pickCourse(x.id,true,true);S.holes=hs;if(h0!=null)S.h0=h0;if(!c)S.course=I.b+' ('+a+'+…)';saveS();render()}
+function nkR(){const e=$('nk');if(!e)return;const I=nkInfo();if(!I||RO){e.innerHTML='';return}const m=NRE.exec(S.course)||[],a=(S.nk&&S.nk.a)||m[2],c=S.nk?S.nk.c:m[3];
+  const row=(k,sel,dk)=>`<div class="nkrow">${I.ks.map(x=>`<button data-${dk}="${esc(x)}" class="${x===sel?'on':''}">${esc(x)}</button>`).join('')}</div>`;
+  e.innerHTML=`<div class="card nkc"><h2>⛳ เลือกคอร์สเอง <small class="mute" style="font-size:14px;font-weight:400">สนามนี้มี ${I.ks.length} คอร์ส</small></h2><h3>9 แรก (หลุม 1–9)</h3>${row(0,a,'nka')}<h3>9 หลัง (หลุม 10–18)</h3>${row(1,c,'nkc')}<p class="nkt">ยังไม่รู้ 9 หลัง? ไม่ต้องเลือก (แตะซ้ำเพื่อยกเลิก) — แอปจะถามตอนจบหลุม 9</p></div>`}
+function nkAsk(go){const I=nkInfo();if(!I){go();return}$('dlg').innerHTML=`<div class="dlg"><div class="card nkc"><h2 style="margin-top:0">🔄 จบ 9 แรกแล้ว</h2><p style="margin:0 0 6px">9 หลังไปคอร์สไหน?</p><div class="nkrow">${I.ks.map(x=>`<button data-nkt="${esc(x)}">${esc(x)}</button>`).join('')}</div><p class="nkt">เลือกผิด แก้ได้ที่หน้า ⛳ สนาม · สกอร์ไม่หาย</p></div></div>`;
+  $('dlg').querySelectorAll('[data-nkt]').forEach(b=>b.onclick=()=>{$('dlg').innerHTML='';nkSet(S.nk.a,b.dataset.nkt);go()})}
 const norm=t=>String(t||'').toLowerCase().replace(/\s+/g,'').replace(/^สนาม|กอล์ฟคลับ|กอล์ฟ|golfclub|golf|club/g,'').replace(/ร์|์|ฺ/g,'');
 let S=load(K,null)||fresh(),H=load(KH,[]),C=load(KC,[]),G=load(KG,[]);
 const IC={pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
@@ -470,7 +482,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];S.pt={};fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='5.18-beta';const APPV='20261217043945';let updShown=false;
+const APPN='5.18-beta';const APPV='20261217100959';let updShown=false;
 try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
@@ -620,9 +632,9 @@ function rCourse(){
   <label class="mute">ค้นหาสนาม (ไทยหรืออังกฤษ)</label><input id="cq" placeholder="เช่น เมืองเอก, water, ทบ" autocomplete="off"><div id="cres"></div>
   <label class="mute">ชื่อสนาม</label><input id="course" value="${esc(S.course)}" placeholder="เช่น สนามประจำก๊วน"><p class="mute" style="margin:4px 0 0;font-size:14px">พิมพ์ชื่อเต็มตามป้ายสนาม เพื่อนจะค้นเจอทีหลัง</p>
   <label class="mute">วันที่</label><input id="date" type="date" value="${esc(S.date)}">${RO?'':`<label class="mute">เล่นกี่หลุม</label><div class="nhseg">${[['18','18 หลุม'],['9','9 แรก<small>'+(NN()?esc(NN()[0]):'1–9')+'</small>'],['9b','9 หลัง<small>'+(NN()?esc(NN()[1]):'10–18')+'</small>']].map(([v,t])=>`<button data-nh="${v}" class="${NHV()===v?'on':''}">${t}</button>`).join('')}</div>`}</div>
-  <div class="card" id="ck"></div>
+  <div id="nk"></div><div class="card" id="ck"></div>
   <div class="parsum" id="parsum"></div><div class="card" id="parcard"></div>
-  <div class="card btns"><button class="pri" id="savec" style="line-height:1.3">บันทึกสนามนี้เข้าคลัง<br><small style="font-weight:400;font-size:.8em;opacity:.9">(ยืนยันว่าถูกต้อง)</small></button></div><div id="cdel"></div>${WZ===1?wzFoot(1):''}`;cdelR()
+  <div class="card btns"><button class="pri" id="savec" style="line-height:1.3">บันทึกสนามนี้เข้าคลัง<br><small style="font-weight:400;font-size:.8em;opacity:.9">(ยืนยันว่าถูกต้อง)</small></button></div><div id="cdel"></div>${WZ===1?wzFoot(1):''}`;cdelR();nkR()
 }
 function rPeople(){
   $('v-people').innerHTML=`${WZ===2?wzBar(2):''}${RO?'<div class="card"><p class="mute" style="margin:0">ดูอย่างเดียว · แก้ได้เฉพาะเครื่องที่กรอกสกอร์ และรอบที่ยังไม่ล็อก</p></div>':''}${grpCard()}<div class="card"><h2>ผู้เล่น</h2><p class="mute" style="margin:0">พิมพ์ชื่อแล้วกด "อัปเดตชื่อ"</p>
@@ -691,12 +703,12 @@ function setPar(j,v){S.par[j]=v;if(S.ps){S.ps[j]=true;if(S.ps.every(Boolean))del
 function newCourse(name,ok){if(!ok&&S.sc.some(r=>r&&r.some(v=>v!=null))){ask('รอบนี้กรอกสกอร์ไปแล้ว ถ้าตั้งสนามใหม่ Par จะเปลี่ยนและผล point จะคำนวณใหม่ ทำต่อไหม?',()=>newCourse(name,true));return}
   S.course=name;S.cid='';S.holes=S.holes||18;S.ps=Array(18).fill(false);saveS();render();setTimeout(()=>{const c=$('parcard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60);toast('ตั้งชื่อสนามแล้ว แตะ Par ทีละหลุม')}
 function cres(){const raw=(($('cq')||{}).value||'').trim(),q=norm(raw),e=$('cres');if(!e)return;if(!q){e.innerHTML='';return}
-  const rk=c=>{const x=[norm(c.n).indexOf(q),norm(c.th).indexOf(q)].filter(v=>v>=0);return x.length?Math.min(...x):999},bn=c=>c.n.replace(/\s*\([^)]*\+[^)]*\)\s*$/,'');const W=allC().filter(c=>norm(c.n+c.th+(c.a||'')).includes(q)).map((c,i)=>[rk(c),i,c]);const best={};W.forEach(x=>{const b=bn(x[2]);best[b]=Math.min(best[b]??999,x[0])});W.sort((x,y)=>best[bn(x[2])]-best[bn(y[2])]||bn(x[2]).localeCompare(bn(y[2]))||x[1]-y[1]);const L=W.map(x=>x[2]).slice(0,12);
+  const rk=c=>{const x=[norm(c.n).indexOf(q),norm(c.th).indexOf(q)].filter(v=>v>=0);return x.length?Math.min(...x):999},bn=c=>c.n.replace(/\s*\([^)]*\+[^)]*\)\s*$/,'');const W=allC0().filter(c=>norm(c.n+c.th+(c.a||'')).includes(q)).map((c,i)=>[rk(c),i,c]);const best={};W.forEach(x=>{const b=bn(x[2]);best[b]=Math.min(best[b]??999,x[0])});W.sort((x,y)=>best[bn(x[2])]-best[bn(y[2])]||bn(x[2]).localeCompare(bn(y[2]))||x[1]-y[1]);const L=W.map(x=>x[2]).slice(0,12);
   e.innerHTML=L.length?L.map(c=>`<button class="sec" data-cid="${esc(c.id)}" style="width:100%;text-align:left;margin-top:6px;padding:8px 12px;line-height:1.3">${esc(c.n)}${c.th?`<br><small class="mute">${esc(c.th)}</small>`:''}${c.ok?' <small class="pos">✓ ยืนยันแล้ว</small>':''}</button>`).join('')+`<button class="wzs" data-newc="${esc(raw)}" style="margin:8px 0 4px">ไม่ใช่สนามที่หา? ตั้งสนาม "${esc(raw)}" เอง</button>`
   :`<div class="nf"><b>ไม่เจอในคลัง ไม่เป็นไร 🙂</b><p style="margin:4px 0 10px">ตั้งสนาม "${esc(raw)}" เองได้ใน 1 นาที แค่แตะ Par ทีละหลุม</p><button class="pri" data-newc="${esc(raw)}" style="width:100%;min-height:50px">ตั้งสนามนี้เอง ›</button></div>`}
-function pickCourse(id,ok){const c=allC().find(x=>x.id===id);if(!c)return;if(!ok&&S.sc.some(r=>r&&r.some(v=>v!=null))){ask('รอบนี้กรอกสกอร์ไปแล้ว ถ้าเปลี่ยนเป็น '+esc(c.n)+' Par จะเปลี่ยนและผล point จะคำนวณใหม่ เปลี่ยนสนามไหม?',()=>pickCourse(id,true));return}S.cid=id;S.course=c.n;S.holes=18;S.par=Array.from({length:18},(_,j)=>c.par[j]||4);S.si=Array.from({length:18},(_,j)=>c.si[j]||j+1);delete S.ps;saveS();render();toast('ใส่ Par ของ '+c.n+' แล้ว')}
+function pickCourse(id,ok,keep){if(!keep)delete S.nk;const c=allC().find(x=>x.id===id);if(!c)return;if(!ok&&S.sc.some(r=>r&&r.some(v=>v!=null))){ask('รอบนี้กรอกสกอร์ไปแล้ว ถ้าเปลี่ยนเป็น '+esc(c.n)+' Par จะเปลี่ยนและผล point จะคำนวณใหม่ เปลี่ยนสนามไหม?',()=>pickCourse(id,true));return}S.cid=id;S.course=c.n;S.holes=18;S.par=Array.from({length:18},(_,j)=>c.par[j]||4);S.si=Array.from({length:18},(_,j)=>c.si[j]||j+1);delete S.ps;saveS();render();toast('ใส่ Par ของ '+c.n+' แล้ว')}
 let ccOn=false;
-function watchCourses(){if(ccOn)return;ccOn=true;loadFB().then(()=>db.ref('courses').on('value',s=>{CC=s.val()||{};if(V==='course'){ckR();cres();cdelR()}},()=>{})).catch(()=>{ccOn=false})}
+function watchCourses(){if(ccOn)return;ccOn=true;loadFB().then(()=>db.ref('courses').on('value',s=>{CC=s.val()||{};if(V==='course'){ckR();cres();cdelR();nkR()}},()=>{})).catch(()=>{ccOn=false})}
 function saveCourse(){const n=S.course.trim();if(!n){toast('ใส่ชื่อสนามก่อน');return}
   const k=chk();if(k.filled<k.n){toast('กรอก Par ให้ครบ '+k.n+' หลุมก่อน (ยังขาด '+(k.n-k.filled)+')');const c=$('parcard');if(c)c.scrollIntoView({behavior:'smooth'});return}if(k.w.length&&!confirmBad){confirmBad=true;toast('ยังมีจุดผิดปกติ ถ้าแน่ใจว่าถูก กดบันทึกอีกครั้ง');return}
   const me=load('golfBeta.me','');
@@ -853,8 +865,8 @@ async function goFull(){try{if(document.fullscreenElement){noAutoFS=true;await d
 $('v-play').onclick=e=>{const tb=e.target.closest('[data-pv]');if(tb){PV=tb.dataset.pv;render();return}
   if(PV==='card'){const th=e.target.closest('th[data-h]');if(th){S.cur=+th.dataset.h;PV='in';render();return}}
 if(e.target.closest('#hf')){HALF=(HALF??(S.cur<9?0:1))?0:1;render();return}const th=e.target.closest('th[data-h]');if(th)HALF=null;if(th){S.cur=+th.dataset.h;render();return}if(e.target.closest('#monbox')){show('money');return}const b=e.target.closest('button');if(!b)return;const j=S.cur;
-  if(b.id==='prev'){const h=HX();S.cur=h[(h.indexOf(j)+h.length-1)%h.length];HALF=null}else if(b.id==='next'||b.id==='nx2'){const h=HX();S.cur=h[(h.indexOf(j)+1)%h.length];HALF=null}
-  else if(b.dataset.h!=null)S.cur=+b.dataset.h;
+  if(b.id==='prev'){const h=HX();S.cur=h[(h.indexOf(j)+h.length-1)%h.length];HALF=null}else if(b.id==='next'||b.id==='nx2'){const h=HX(),nx=h[(h.indexOf(j)+1)%h.length];if(S.nk&&!S.nk.c&&nx>=9&&j<9){nkAsk(()=>{S.cur=nx;HALF=null;render()});return}S.cur=nx;HALF=null}
+  else if(b.dataset.h!=null){const nx=+b.dataset.h;if(S.nk&&!S.nk.c&&nx>=9){nkAsk(()=>{S.cur=nx;render()});return}S.cur=nx}
   else if(b.id==='nx2'){const h=HX();S.cur=h[(h.indexOf(j)+1)%h.length]}
   else if(RO)return;
   else if(b.dataset.pm!=null){PM=+b.dataset.pm}
@@ -914,6 +926,8 @@ var H_onclick=e=>{const ml=e.target.closest('#mail');if(ml){e.preventDefault();l
   else if(b.dataset.wzj){wzJump(+b.dataset.wzj)}
   else if(b.id&&b.id.startsWith('wz'))wzAct(b.id);
   else if(b.dataset.cid){pickCourse(b.dataset.cid)}
+   else if(b.dataset.nka!=null){const m=NRE.exec(S.course)||[];nkSet(b.dataset.nka,S.nk?S.nk.c:(m[3]&&m[3]!=='…'?m[3]:null))}
+   else if(b.dataset.nkc!=null){const m=NRE.exec(S.course)||[],a=S.nk&&S.nk.a||m[2],cur=S.nk?S.nk.c:m[3];nkSet(a,cur===b.dataset.nkc?null:b.dataset.nkc)}
   else if(b.dataset.newc!=null){newCourse(b.dataset.newc)}
   else if(b.dataset.hp!=null){setPar(+b.dataset.hp,+b.dataset.hv)}
   else if(b.id==='fill4'){for(const j of HX())if(!isSet(j))setPar(j,4)}
