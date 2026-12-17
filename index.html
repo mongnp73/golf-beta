@@ -67,6 +67,7 @@ header h1{position:relative}#hlpv{position:absolute;right:12px;bottom:2px;font-s
 .mseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;background:var(--g2,#e3ece6);padding:5px;border-radius:14px}.mseg button{height:42px;border-radius:10px;border:0;font-size:16px;font-weight:700;background:transparent;color:var(--g)}.mseg button.on{background:#ffd23f;color:#0f5132}.ptm .sc.ptb{border:3px solid #d4a017!important;background:#fff8dc!important;color:#7a5b00!important}.pt0{color:#b8860b;font-weight:700}.olr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eee}.olr>div{min-width:0}.olr small{display:block;color:var(--mute);font-size:13px}.olr>b{font-size:18px;flex:none}
 .hp{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#ffd23f;box-shadow:0 0 0 1.5px #0f5132}.ptw{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#fff6d6;color:#7a5b00;font-weight:600;font-size:14px}
 .pl .nm small.tl{line-height:20px!important;min-height:20px}
+input:not([type=checkbox]):not([type=radio]),select,textarea{border:2px solid #8aa596!important;background:#fff!important;color:#111}input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{border-color:var(--g)!important;outline:3px solid #ffd23f;outline-offset:1px}input::placeholder{color:#8a948f}
 </style>
 </head>
 <body><div style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nb,62px) + 4px);z-index:99;background:#e8730c;color:#fff;font:700 12px sans-serif;padding:3px 8px;border-radius:999px;pointer-events:none;opacity:.92">🧪 BETA ทดสอบ</div>
@@ -467,7 +468,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];S.pt={};fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='5.14-beta';const APPV='20261217015153';let updShown=false;
+const APPN='5.14-beta';const APPV='20261217021659';let updShown=false;
 try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
