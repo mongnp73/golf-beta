@@ -71,7 +71,7 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{border:2px solid #8
 html.fitr{overflow:hidden;height:100%;background:var(--g)}body.fit{height:var(--vh,100dvh)!important;max-height:var(--vh,100dvh)}
 .bsum{display:flex;align-items:center;justify-content:space-between;gap:10px}.bsum>div{min-width:0}.bsum small{display:block;color:var(--mute);font-size:14px;line-height:1.4}.bsum button{flex:none;width:auto;padding:0 14px;min-height:44px}
 .nkc h3{margin:10px 0 6px;font-size:16px}.nkrow{display:grid;grid-template-columns:1fr;gap:8px}.nkrow button{min-height:56px;border-radius:12px;border:0;background:var(--g2);font-size:19px;font-weight:700;color:var(--g);text-align:center;padding:6px 14px;line-height:1.25}.nkrow button.on{background:var(--g);color:#fff}.nkt{margin:10px 0 0;font-size:14px;color:#3d4a43}
-.nw{white-space:nowrap}</style>
+.nw{white-space:nowrap}.exr{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:10px 0 6px}.exb{min-height:46px;padding:0 8px;border-radius:12px;background:#fff;color:var(--g);border:1.5px solid #9fc2ad;font-size:16px;font-weight:600;white-space:nowrap}.exb:active{background:var(--g2)}</style>
 </head>
 <body><div style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nb,62px) + 4px);z-index:99;background:#e8730c;color:#fff;font:700 12px sans-serif;padding:3px 8px;border-radius:999px;pointer-events:none;opacity:.92">🧪 BETA ทดสอบ</div>
 <div id="splash" style="position:fixed;inset:0;z-index:50;background:#0f5132;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s;font-family:Prompt,system-ui,sans-serif;text-align:center;padding:24px">
@@ -482,7 +482,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];S.pt={};fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='5.22-beta';const APPV='20261219150001';let updShown=false;
+const APPN='5.22-beta';const APPV='20261219150204';let updShown=false;
 try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
@@ -731,7 +731,7 @@ function histCard(h){const hx=HX(h),P=h.players,ms=BON(h)?money(h).net:null,r=st
   <div class="card"><h2 style="margin-bottom:2px">${escP(h.course||'ไม่ระบุสนาม')}</h2><p class="mute" style="margin:0 0 10px">${esc(thD(h.date))} · ${HLAB(h)}</p>
   <div class="mini"><table><tr><th>ผู้เล่น</th><th>รวม</th><th>+/−</th>${ms?'<th>point</th>':''}</tr>${r.map((x,i)=>`<tr><td>${esc(x.n)}</td><td><b>${x.pl?x.g:'-'}</b></td><td>${x.pl?(x.toPar>0?'+':'')+x.toPar:'-'}</td>${ms?`<td class="${mcls(ms[i])}">${baht(ms[i])}</td>`:''}</tr>`).join('')}</table></div></div>
   <div class="card">${f.length?tbl(f,'OUT'):''}${bk.length?tbl(bk,'IN'):''}<div class="symleg">${sym(2,4)} อีเกิล ${sym(3,4)} เบอร์ดี้ ${sym(4,4)} พาร์ ${sym(5,4)} โบกี้</div></div>`}
-function exBtns(){return `<div class="btns" style="margin:0 0 10px"><button class="pri" data-ex="score">📸 ส่งรูปสกอร์</button>${BON(S)?'<button class="pri" data-ex="bet">💰 ส่งผลเดิมพัน</button>':''}</div>`}
+function exBtns(){return `<div class="exr"><button class="exb" data-ex="score">📸 ส่งรูปสกอร์</button>${BON(S)?'<button class="exb" data-ex="bet">💰 ส่งผลเดิมพัน</button>':''}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ex]');if(b)exOpen(b.dataset.ex)});
 const EXF="Prompt,system-ui,sans-serif",exF=(w,s)=>`${w} ${s}px ${EXF}`;
 function exCanvas(w,h){const cv=document.createElement('canvas');cv.width=w*3;cv.height=Math.ceil(h)*3;const c=cv.getContext('2d');c.scale(3,3);c.fillStyle='#fff';c.fillRect(0,0,w,h);return [cv,c]}
