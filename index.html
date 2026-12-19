@@ -482,7 +482,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];S.pt={};fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='5.22-beta';const APPV='20261219145640';let updShown=false;
+const APPN='5.22-beta';const APPV='20261219150001';let updShown=false;
 try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
@@ -590,9 +590,9 @@ function rPlay(){
       <tr><td>Par</td>${ks.map(k=>`<td>${S.par[k]}</td>`).join('')}<td>${sum(ks.map(k=>S.par[k]))}</td></tr>
       ${P.map((p,i)=>`<tr><td>${short(p.n)}</td>${ks.map(k=>{const v=S.sc[i][k];return `<td>${v==null?'':sym(v,S.par[k])}</td>`}).join('')}<td><b>${sum(ks.map(k=>S.sc[i][k]))||''}</b></td></tr>`).join('')}</table>`};
     const hO=n===18||!HA(),hI=n===18||!!HA(),out=i=>sum(S.sc[i].slice(0,9)),inn=i=>sum(S.sc[i].slice(9,18));
-    $('v-play').innerHTML=tabs+lk+`<div class="cardv"><div class="mini"><table class="tot"><tr><th>ผู้เล่น</th>${hO?`<th>${esc(NN()?NN()[0]:'OUT')}</th>`:''}${hI?`<th>${esc(NN()?NN()[1]:'IN')}</th>`:''}<th>รวม</th><th>+/−</th>${BON(S)?'<th>point</th>':''}</tr>
+    $('v-play').innerHTML=tabs+lk+`<div class="cardv">${exBtns()}<div class="mini"><table class="tot"><tr><th>ผู้เล่น</th>${hO?`<th>${esc(NN()?NN()[0]:'OUT')}</th>`:''}${hI?`<th>${esc(NN()?NN()[1]:'IN')}</th>`:''}<th>รวม</th><th>+/−</th>${BON(S)?'<th>point</th>':''}</tr>
     ${P.map((p,i)=>{const r=res[i];return `<tr><td>${esc(p.n)}</td>${hO?`<td>${out(i)||'-'}</td>`:''}${hI?`<td>${inn(i)||'-'}</td>`:''}<td><b>${r.g||'-'}</b></td><td>${r.pl?fmt(r.toPar):'-'}</td>${BON(S)?`<td class="${M.net[i]>0?'pos':M.net[i]<0?'neg':''}">${baht(M.net[i]).replace(' point','')}</td>`:''}</tr>`}).join('')}</table></div>${hO?`<div class="mini">${half(0,9,NN()?esc(NN()[0]):'OUT')}</div>`:''}${hI?`<div class="mini">${half(9,18,NN()?esc(NN()[1]):'IN')}</div>`:''}<div class="symleg">${sym(2,4)} อีเกิล ${sym(3,4)} เบอร์ดี้ ${sym(4,4)} พาร์ ${sym(5,4)} โบกี้</div>
-    <p class="mute" style="text-align:center;margin:6px 0">แตะเลขหลุมเพื่อไปกรอก/แก้หลุมนั้น · ปัดขวาเพื่อกลับ</p>${exBtns()}</div>`+monb;return}
+    <p class="mute" style="text-align:center;margin:6px 0">แตะเลขหลุมเพื่อไปกรอก/แก้หลุมนั้น · ปัดขวาเพื่อกลับ</p></div>`+monb;return}
   const s0=HX()[0],strip=`<div class="strip">${HX().map(k=>`<button data-h="${k}" class="${k===j?'cur ':''}${filled(k)?'ok':some(k)?'half':''}" aria-label="หลุม ${k+1}${(S.start||0)!==s0&&k===S.start?' หลุมเริ่ม':''}">${(S.start||0)!==s0&&k===S.start?'<i class="sth">▶</i>':''}${k+1}${!filled(k)&&some(k)?'<i class="hd"></i>':''}${S.bet.ol&&filled(k)&&!ptOK(k)?'<i class="hp"></i>':''}</button>`).join('')}</div>`;
   $('v-play').innerHTML=tabs+`<div class="hb2"><button id="prev" aria-label="หลุมก่อนหน้า">‹</button><div class="t">หลุม ${j+1}<small>${NN()?esc(NN()[j<9?0:1])+' '+(j%9+1)+' · ':''}Par ${S.par[j]}</small></div><button id="allpar">${PMo()?'ทุกคน 2 พัต':'ทุกคน Par'}</button><button id="next" aria-label="หลุมถัดไป">›</button></div>
   ${S.bet.ol?`<div class="mseg"><button data-pm="0" class="${PMo()?'':'on'}">สกอร์</button><button data-pm="1" class="${PMo()?'on':''}">พัต ⛳</button></div>`:''}
@@ -731,7 +731,7 @@ function histCard(h){const hx=HX(h),P=h.players,ms=BON(h)?money(h).net:null,r=st
   <div class="card"><h2 style="margin-bottom:2px">${escP(h.course||'ไม่ระบุสนาม')}</h2><p class="mute" style="margin:0 0 10px">${esc(thD(h.date))} · ${HLAB(h)}</p>
   <div class="mini"><table><tr><th>ผู้เล่น</th><th>รวม</th><th>+/−</th>${ms?'<th>point</th>':''}</tr>${r.map((x,i)=>`<tr><td>${esc(x.n)}</td><td><b>${x.pl?x.g:'-'}</b></td><td>${x.pl?(x.toPar>0?'+':'')+x.toPar:'-'}</td>${ms?`<td class="${mcls(ms[i])}">${baht(ms[i])}</td>`:''}</tr>`).join('')}</table></div></div>
   <div class="card">${f.length?tbl(f,'OUT'):''}${bk.length?tbl(bk,'IN'):''}<div class="symleg">${sym(2,4)} อีเกิล ${sym(3,4)} เบอร์ดี้ ${sym(4,4)} พาร์ ${sym(5,4)} โบกี้</div></div>`}
-function exBtns(){return `<div class="btns" style="margin-top:10px"><button class="sec" data-ex="score">📸 ส่งรูปสกอร์</button>${BON(S)?'<button class="sec" data-ex="bet">💰 ส่งผลเดิมพัน</button>':''}</div>`}
+function exBtns(){return `<div class="btns" style="margin:0 0 10px"><button class="pri" data-ex="score">📸 ส่งรูปสกอร์</button>${BON(S)?'<button class="pri" data-ex="bet">💰 ส่งผลเดิมพัน</button>':''}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ex]');if(b)exOpen(b.dataset.ex)});
 const EXF="Prompt,system-ui,sans-serif",exF=(w,s)=>`${w} ${s}px ${EXF}`;
 function exCanvas(w,h){const cv=document.createElement('canvas');cv.width=w*3;cv.height=Math.ceil(h)*3;const c=cv.getContext('2d');c.scale(3,3);c.fillStyle='#fff';c.fillRect(0,0,w,h);return [cv,c]}
