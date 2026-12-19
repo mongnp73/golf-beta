@@ -482,7 +482,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];S.pt={};fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='5.23-beta';const APPV='20261219152041';let updShown=false;
+const APPN='5.23-beta';const APPV='20261219152119';let updShown=false;
 try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
@@ -614,7 +614,7 @@ function rBoard(){
 function rMoney(){const M=money(),P=S.players;
   if(!BON(S)){$('v-money').innerHTML='<div class="card"><h2>เดิมพัน</h2><p class="mute">ยังไม่ได้เลือกกติกา · ไปที่ 👤 ผู้เล่น → แท็บ เดิมพัน</p></div>';return}
   const K=[S.bet.on,S.bet.sk,S.bet.tm,S.bet.ol].filter(Boolean).length,NC=t=>`<div class="card"><h2>${t}</h2><div class="net">${P.map((p,i)=>`<div>${esc(p.n)}<b class="${M.net[i]>0?'pos':M.net[i]<0?'neg':''}">${baht(M.net[i])}</b></div>`).join('')}</div></div>`;
-  $('v-money').innerHTML=`${K===1&&S.bet.on?NC('รายคู่ · ยอดต่อคน')+JK:''}
+  $('v-money').innerHTML=`${exBtns()}${K===1&&S.bet.on?NC('รายคู่ · ยอดต่อคน')+JK:''}
   ${S.bet.on?`<div class="card"><h2>รายคู่ · หลุมละ ${S.bet.amt} point</h2><p class="mute" style="margin-top:0">เบอร์ดี้ ×${S.bet.b} · อีเกิ้ล ×${S.bet.e} · เสมอไม่มีใครได้</p>${M.pr.map(x=>{const A=esc(P[x.a].n),B=esc(P[x.b].n),p=x.p;
     const L=x.v>0?B:A,Wn=x.v>0?A:B,amt=Math.abs(x.v),n=s=>`<span class="nw">${s}</span>`;
     return `<div class="pr2"><div class="l"><div class="h">${x.v?`${n(L)} ➜ ${n(Wn)}`:`${n(A)} – ${n(B)}`}</div><div class="s">ชนะหลุม ${n(A+' = '+x.wa)} · ${n(B+' = '+x.wb)}${p.d&&p.v.some(Number)?`<br>${p.d>0?A+' ต่อให้ '+B:B+' ต่อให้ '+A}: P3 ${p.v[0]} · P4 ${p.v[1]} · P5 ${p.v[2]}`:''}</div></div><div class="r">${x.v?`<b>${amt.toLocaleString('th-TH')}</b><small>point</small>`:'<span class="tie">เสมอ</span>'}</div></div>`}).join('')}</div>`:''}
