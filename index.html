@@ -482,7 +482,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];S.pt={};fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='5.22-beta';const APPV='20261219143434';let updShown=false;
+const APPN='5.22-beta';const APPV='20261219144255';let updShown=false;
 try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
@@ -592,7 +592,7 @@ function rPlay(){
     const hO=n===18||!HA(),hI=n===18||!!HA(),out=i=>sum(S.sc[i].slice(0,9)),inn=i=>sum(S.sc[i].slice(9,18));
     $('v-play').innerHTML=tabs+lk+`<div class="cardv"><div class="mini"><table class="tot"><tr><th>ผู้เล่น</th>${hO?`<th>${esc(NN()?NN()[0]:'OUT')}</th>`:''}${hI?`<th>${esc(NN()?NN()[1]:'IN')}</th>`:''}<th>รวม</th><th>+/−</th>${BON(S)?'<th>point</th>':''}</tr>
     ${P.map((p,i)=>{const r=res[i];return `<tr><td>${esc(p.n)}</td>${hO?`<td>${out(i)||'-'}</td>`:''}${hI?`<td>${inn(i)||'-'}</td>`:''}<td><b>${r.g||'-'}</b></td><td>${r.pl?fmt(r.toPar):'-'}</td>${BON(S)?`<td class="${M.net[i]>0?'pos':M.net[i]<0?'neg':''}">${baht(M.net[i]).replace(' point','')}</td>`:''}</tr>`}).join('')}</table></div>${hO?`<div class="mini">${half(0,9,NN()?esc(NN()[0]):'OUT')}</div>`:''}${hI?`<div class="mini">${half(9,18,NN()?esc(NN()[1]):'IN')}</div>`:''}<div class="symleg">${sym(2,4)} อีเกิล ${sym(3,4)} เบอร์ดี้ ${sym(4,4)} พาร์ ${sym(5,4)} โบกี้</div>
-    <p class="mute" style="text-align:center;margin:6px 0">แตะเลขหลุมเพื่อไปกรอก/แก้หลุมนั้น · ปัดขวาเพื่อกลับ</p></div>`+monb;return}
+    <p class="mute" style="text-align:center;margin:6px 0">แตะเลขหลุมเพื่อไปกรอก/แก้หลุมนั้น · ปัดขวาเพื่อกลับ</p>${exBtns()}</div>`+monb;return}
   const s0=HX()[0],strip=`<div class="strip">${HX().map(k=>`<button data-h="${k}" class="${k===j?'cur ':''}${filled(k)?'ok':some(k)?'half':''}" aria-label="หลุม ${k+1}${(S.start||0)!==s0&&k===S.start?' หลุมเริ่ม':''}">${(S.start||0)!==s0&&k===S.start?'<i class="sth">▶</i>':''}${k+1}${!filled(k)&&some(k)?'<i class="hd"></i>':''}${S.bet.ol&&filled(k)&&!ptOK(k)?'<i class="hp"></i>':''}</button>`).join('')}</div>`;
   $('v-play').innerHTML=tabs+`<div class="hb2"><button id="prev" aria-label="หลุมก่อนหน้า">‹</button><div class="t">หลุม ${j+1}<small>${NN()?esc(NN()[j<9?0:1])+' '+(j%9+1)+' · ':''}Par ${S.par[j]}</small></div><button id="allpar">${PMo()?'ทุกคน 2 พัต':'ทุกคน Par'}</button><button id="next" aria-label="หลุมถัดไป">›</button></div>
   ${S.bet.ol?`<div class="mseg"><button data-pm="0" class="${PMo()?'':'on'}">สกอร์</button><button data-pm="1" class="${PMo()?'on':''}">พัต ⛳</button></div>`:''}
@@ -731,6 +731,85 @@ function histCard(h){const hx=HX(h),P=h.players,ms=BON(h)?money(h).net:null,r=st
   <div class="card"><h2 style="margin-bottom:2px">${esc(h.course||'ไม่ระบุสนาม')}</h2><p class="mute" style="margin:0 0 10px">${esc(thD(h.date))} · ${HLAB(h)}</p>
   <div class="mini"><table><tr><th>ผู้เล่น</th><th>รวม</th><th>+/−</th>${ms?'<th>point</th>':''}</tr>${r.map((x,i)=>`<tr><td>${esc(x.n)}</td><td><b>${x.pl?x.g:'-'}</b></td><td>${x.pl?(x.toPar>0?'+':'')+x.toPar:'-'}</td>${ms?`<td class="${mcls(ms[i])}">${baht(ms[i])}</td>`:''}</tr>`).join('')}</table></div></div>
   <div class="card">${f.length?tbl(f,'OUT'):''}${bk.length?tbl(bk,'IN'):''}<div class="symleg">${sym(2,4)} อีเกิล ${sym(3,4)} เบอร์ดี้ ${sym(4,4)} พาร์ ${sym(5,4)} โบกี้</div></div>`}
+function exBtns(){return `<div class="btns" style="margin-top:10px"><button class="sec" data-ex="score">📸 ส่งรูปสกอร์</button>${BON(S)?'<button class="sec" data-ex="bet">💰 ส่งผลเดิมพัน</button>':''}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ex]');if(b)exOpen(b.dataset.ex)});
+function exCanvas(w,h){const cv=document.createElement('canvas');cv.width=w*2;cv.height=h*2;const c=cv.getContext('2d');c.scale(2,2);c.fillStyle='#f4f7f2';c.fillRect(0,0,w,h);return [cv,c]}
+function exFit(c,t,mw){t=String(t==null?'':t);if(c.measureText(t).width<=mw)return t;let s=[...t];while(s.length&&c.measureText(s.join('')+'…').width>mw)s.pop();return s.join('')+'…'}
+function exSym(c,v,par,x,y){const d=v-par;c.save();c.textAlign='center';c.textBaseline='middle';c.lineWidth=2;
+  if(v===1){c.fillStyle='#ffd23f';c.strokeStyle='#c99a00';c.beginPath();for(let k=0;k<10;k++){const r=k%2?5:12,a=-Math.PI/2+k*Math.PI/5;c.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))}c.closePath();c.fill();c.stroke();c.fillStyle='#3a2e00';c.font='700 10px system-ui,sans-serif';c.fillText(String(v),x,y+1)}
+  else if(d<=-1&&d>=-2||d<=-2){const col=d<=-2?'#1a8f4e':'#d62828';c.strokeStyle=col;c.beginPath();c.moveTo(x,y-12);c.lineTo(x+13,y+10);c.lineTo(x-13,y+10);c.closePath();c.stroke();c.fillStyle=col;c.font='700 13px system-ui,sans-serif';c.fillText(String(v),x,y+4)}
+  else if(d===0){c.strokeStyle='#1d1d1d';c.beginPath();c.arc(x,y,11,0,Math.PI*2);c.stroke();c.fillStyle='#1d1d1d';c.font='700 13px system-ui,sans-serif';c.fillText(String(v),x,y+1)}
+  else if(d===1){c.strokeStyle='#1f5fbf';c.strokeRect(x-10,y-10,20,20);c.fillStyle='#1f5fbf';c.font='700 13px system-ui,sans-serif';c.fillText(String(v),x,y+1)}
+  else{c.fillStyle='#222';c.font='700 14px system-ui,sans-serif';c.fillText(String(v),x,y+1)}
+  c.restore()}
+function exHeader(c,W,title,sub){c.fillStyle='#0f5132';c.fillRect(0,0,W,92);c.fillStyle='#fff';c.font='700 22px system-ui,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText(exFit(c,title,W-40),20,34);c.fillStyle='#cfe6d8';c.font='14px system-ui,sans-serif';c.fillText(exFit(c,sub,W-40),20,64)}
+function exScore(o){
+  const P=S.players,n=Math.max(P.length,1),res=stats(),H=HX(),R=H.length,W=720,x0=20,hw=56,pw=o.a?56:0,px=x0+hw+pw,cw=Math.min(150,(W-20-px)/n);
+  const HDR=92,TH=36,RH=34,SH=30;
+  const sumK=(i,ks)=>{let t=0;for(const k of ks){const v=S.sc[i]&&S.sc[i][k];if(v==null)return null;t+=v}return t};
+  const parK=ks=>ks.reduce((t,k)=>t+S.par[k],0);
+  const pt=(i,ks)=>{let t=0,any=false;for(const k of ks){const v=PTv(i,k);if(v!=null){t+=v;any=true}}return any?t:null};
+  const tot=[];if(R===18)tot.push(['OUT',H.slice(0,9)],['IN',H.slice(9)]);tot.push(['รวม',H]);
+  const pp=!!o.c;const rowsTop=HDR+TH,footTop=rowsTop+R*RH+6,footerH=tot.length*SH+(pp?SH:0),Hh=footTop+footerH+40;
+  const [cv,c]=exCanvas(W,Hh);
+  exHeader(c,W,S.course||'ไม่ระบุสนาม',thD(S.date)+' · '+R+' หลุม · '+P.length+' ผู้เล่น');
+  c.fillStyle='#dcebe1';c.fillRect(0,HDR,W,TH);c.fillStyle='#10241a';c.font='700 13px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
+  c.fillText('หลุม',x0+hw/2,HDR+TH/2);if(o.a)c.fillText('Par',x0+hw+pw/2,HDR+TH/2);
+  P.forEach((p,i)=>c.fillText(exFit(c,p.n,cw-10),px+cw*i+cw/2,HDR+TH/2));
+  H.forEach((k,r)=>{const y=rowsTop+r*RH;c.fillStyle=r%2?'#f7faf8':'#ffffff';c.fillRect(0,y,W,RH);c.fillStyle='#10241a';c.font='700 14px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
+    c.fillText(String(k+1),x0+hw/2,y+RH/2);if(o.a)c.fillText(String(S.par[k]),x0+hw+pw/2,y+RH/2);
+    P.forEach((p,i)=>{const v=S.sc[i]&&S.sc[i][k],cx=px+cw*i+cw/2,cy=y+RH/2;if(v==null){c.fillStyle='#b5c2b9';c.font='14px system-ui,sans-serif';c.fillText('–',cx,cy)}else exSym(c,v,S.par[k],cx,cy)})});
+  let y=footTop;
+  tot.forEach(([lab,ks])=>{c.fillStyle='#e3efe6';c.fillRect(0,y,W,SH);c.fillStyle='#10241a';c.font='700 13px system-ui,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText(lab,x0,y+SH/2);c.textAlign='center';
+    P.forEach((p,i)=>{const s=sumK(i,ks),cx=px+cw*i+cw/2;let t=s==null?'-':String(s);if(o.b&&s!=null){const d=s-parK(ks);t+=' ('+(d>0?'+':'')+d+')'}c.fillText(t,cx,y+SH/2)});y+=SH});
+  if(pp){c.fillStyle='#fff6d6';c.fillRect(0,y,W,SH);c.fillStyle='#10241a';c.font='700 13px system-ui,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText('พัตต์',x0,y+SH/2);c.textAlign='center';
+    P.forEach((p,i)=>{const t=pt(i,H);c.fillText(t==null?'-':String(t),px+cw*i+cw/2,y+SH/2)});y+=SH}
+  c.fillStyle='#5c6f63';c.font='12px system-ui,sans-serif';c.textAlign='left';c.textBaseline='middle';
+  c.fillText('★ โฮลอินวัน  △เขียว อีเกิล  △แดง เบอร์ดี้  ○ พาร์  □ โบกี้  เลขเปล่า ดับเบิลโบกี้ขึ้นไป',x0,y+18);
+  return cv}
+function exBet(o){
+  const P=S.players,n=Math.max(P.length,1),M=money(),res=stats(),W=720,x0=20;
+  const games=[];if(S.bet.on)games.push(['รายคู่',i=>M.pn[i]]);if(M.sk.on)games.push(['Skins',i=>M.sk.net[i]]);if(M.tm.on)games.push(['ทีม',i=>M.tm.net[i]]);if(M.ol.on)games.push(['โอลิมปิก',i=>M.ol.net[i]]);
+  const G=o.a?games:[];const HDR=92,TH=40,RH=o.b?64:50,Hh=HDR+TH+n*RH+56;
+  const [cv,c]=exCanvas(W,Hh);
+  exHeader(c,W,S.course||'ไม่ระบุสนาม','สรุปเดิมพัน · '+thD(S.date));
+  const sc=200,gs=240,gw=78,tx=W-70;
+  c.fillStyle='#dcebe1';c.fillRect(0,HDR,W,TH);c.fillStyle='#10241a';c.font='700 13px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
+  c.textAlign='left';c.fillText('ผู้เล่น',x0,HDR+TH/2);c.textAlign='center';c.fillText('สกอร์',sc,HDR+TH/2);
+  G.forEach(([lab],g)=>c.fillText(lab,gs+gw*g+gw/2,HDR+TH/2));
+  c.fillText('point รวม',tx,HDR+TH/2);
+  const fmtP=v=>{const r=Math.round(v*100)/100;return (r>0?'+':'')+r};
+  const col=v=>v>0?'#1a8f4e':v<0?'#c0392b':'#5c6f63';
+  P.forEach((p,i)=>{const y=HDR+TH+i*RH,r=res[i]||{};c.fillStyle=i%2?'#f7faf8':'#ffffff';c.fillRect(0,y,W,RH);
+    c.textAlign='left';c.textBaseline='middle';c.fillStyle='#10241a';c.font='700 16px system-ui,sans-serif';c.fillText(exFit(c,p.n,170),x0,y+RH/2-(o.b?8:0));
+    if(o.b){c.font='12px system-ui,sans-serif';c.fillStyle='#5c6f63';c.textAlign='left';c.fillText(r.pl?'+/− '+(r.toPar>0?'+':'')+r.toPar:'-',x0,y+RH/2+12)}
+    c.textAlign='center';c.fillStyle='#10241a';c.font='700 15px system-ui,sans-serif';c.fillText(r.pl?String(r.g):'-',sc,y+RH/2);
+    G.forEach(([lab,f],g)=>{const v=f(i);c.font='14px system-ui,sans-serif';c.fillStyle=col(v);c.fillText(fmtP(v),gs+gw*g+gw/2,y+RH/2)});
+    const t=M.net[i];c.font='700 17px system-ui,sans-serif';c.fillStyle=col(t);c.textAlign='right';c.fillText(fmtP(t),W-20,y+RH/2);
+  });
+  c.fillStyle='#5c6f63';c.font='12px system-ui,sans-serif';c.textAlign='left';c.textBaseline='middle';
+  c.fillText('point รวมคิดจากทุกเกมที่เปิดอยู่ในรอบนี้',x0,HDR+TH+n*RH+24);
+  return cv}
+function exOpen(kind){const isS=kind==='score';const old=$('exo');if(old)old.remove();
+  const hasPut=isS&&S.bet&&S.bet.ol&&HX().some(k=>S.players.some((p,i)=>PTv(i,k)!=null));
+  const box=document.createElement('div');box.id='exo';box.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;display:flex;align-items:center;justify-content:center;padding:14px';
+  box.innerHTML=`<div style="background:var(--card);color:var(--ink);border-radius:18px;max-width:460px;width:100%;max-height:92dvh;overflow:auto;padding:16px">
+  <h2 style="margin:0 0 8px">${isS?'📸 ส่งรูปสกอร์':'💰 ส่งผลเดิมพัน'}</h2>
+  <div>${isS?`<label class="chk"><input type="checkbox" id="ex1" checked> พาร์แต่ละหลุม</label><label class="chk"><input type="checkbox" id="ex2" checked> +/− par และผลรวม OUT/IN</label>${hasPut?'<label class="chk"><input type="checkbox" id="ex3" checked> จำนวนพัตต์</label>':''}`:`<label class="chk"><input type="checkbox" id="ex1" checked> แยกผลทุกเกม</label><label class="chk"><input type="checkbox" id="ex2" checked> สกอร์และ +/− par</label>`}</div>
+  <div class="btns" style="margin-top:12px"><button class="pri" id="exgo">สร้างรูป</button><button class="sec" id="exx">ปิด</button></div>
+  <div id="exout" style="margin-top:12px"></div></div>`;
+  document.body.appendChild(box);
+  $('exx').onclick=()=>box.remove();
+  $('exgo').onclick=()=>{const o={a:$('ex1').checked,b:$('ex2').checked,c:!!($('ex3')&&$('ex3').checked)};
+    const cv=isS?exScore(o):exBet(o),name=(isS?'score-':'bet-')+(S.date||'today')+'.png';
+    const w=cv.width/2,hcss=cv.height/cv.width*370,url=cv.toDataURL('image/png');
+    const warn=hcss>760?'<p class="mute" style="margin:8px 0 0">รูปนี้ยาวเกินหน้าจอมือถือ ผู้รับต้องเลื่อนดู</p>':'';
+    $('exout').innerHTML=`<img src="${url}" alt="รูปสรุป" style="width:100%;border-radius:12px;display:block">${warn}<div class="btns" style="margin-top:10px"><button class="pri" id="exsh">ส่งรูป</button><button class="sec" id="exdl">บันทึกรูป</button></div>`;
+    cv.toBlob(b=>{window.EXB=b;window.EXN=name});
+    $('exsh').onclick=()=>{if(!window.EXB)return;const f=new File([window.EXB],window.EXN,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:window.EXN}).catch(()=>{});else exDl()};
+    $('exdl').onclick=exDl;};
+}
+function exDl(){if(!window.EXB)return;const a=document.createElement('a');a.href=URL.createObjectURL(window.EXB);a.download=window.EXN;document.body.appendChild(a);a.click();a.remove()}
 function rHist(){
   if(HV!=null&&H[HV]){$('v-hist').innerHTML=histCard(H[HV]);$('hvb').onclick=()=>{HV=null;rHist();scrollTo(0,0)};return}HV=null;
   $('v-hist').innerHTML=(RR.length?`<div class="card"><h2>รอบออนไลน์</h2>${RR.slice(0,20).map(r=>`<div class="pl"><div class="nm">${esc(r.c||'ไม่ระบุสนาม')}<small>${esc(r.d||'')}${r.o?' · ผมสร้าง':''}</small></div><a class="sec" style="display:grid;place-items:center;min-height:44px;padding:0 14px;border-radius:12px;color:inherit;text-decoration:none" href="#e/${esc(r.v)}/${esc(r.e)}" onclick="setTimeout(()=>location.reload(),50)">เปิด</a><button class="sec" data-rd="${esc(r.v)}" style="margin-left:6px;padding:0 12px">ลบ</button></div>`).join('')}</div>`:'')+`<div class="card"><h2>รอบที่บันทึกไว้</h2>${H.length?'<p class="mute" style="margin-top:0;font-size:13px">แตะรอบเพื่อดูสกอร์การ์ด</p>'+H.map((h,k)=>{const r=stats(h).sort((a,b)=>a.g-b.g),ms=BON(h)?money(h).net:null;return `<div class="pl"><button class="nm hrow" data-hv="${k}">${esc(h.course||'ไม่ระบุสนาม')} <span class="mute">›</span><small>${esc(thD(h.date))}${h.holes==9?' · '+HLAB(h):''} · ${r.map(x=>esc(x.n)+' '+x.g).join(', ')}${ms?'<br>'+ms.map((v,i)=>esc(h.players[i].n)+' <span class="'+mcls(v)+'">'+baht(v)+'</span>').join(', '):''}</small></button><button class="sec" data-hd="${k}" aria-label="ลบ">ลบ</button></div>`}).join(''):'<p class="mute">ยังไม่มีรอบที่บันทึก กด "จบรอบ" ในหน้าอันดับเพื่อเก็บสกอร์ไว้ที่นี่</p>'}</div>`;
