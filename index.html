@@ -71,7 +71,7 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{border:2px solid #8
 html.fitr{overflow:hidden;height:100%;background:var(--g)}body.fit{height:var(--vh,100dvh)!important;max-height:var(--vh,100dvh)}
 .bsum{display:flex;align-items:center;justify-content:space-between;gap:10px}.bsum>div{min-width:0}.bsum small{display:block;color:var(--mute);font-size:14px;line-height:1.4}.bsum button{flex:none;width:auto;padding:0 14px;min-height:44px}
 .nkc h3{margin:10px 0 6px;font-size:16px}.nkrow{display:grid;grid-template-columns:1fr;gap:8px}.nkrow button{min-height:56px;border-radius:12px;border:0;background:var(--g2);font-size:19px;font-weight:700;color:var(--g);text-align:center;padding:6px 14px;line-height:1.25}.nkrow button.on{background:var(--g);color:#fff}.nkt{margin:10px 0 0;font-size:14px;color:#3d4a43}
-</style>
+.nw{white-space:nowrap}</style>
 </head>
 <body><div style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nb,62px) + 4px);z-index:99;background:#e8730c;color:#fff;font:700 12px sans-serif;padding:3px 8px;border-radius:999px;pointer-events:none;opacity:.92">🧪 BETA ทดสอบ</div>
 <div id="splash" style="position:fixed;inset:0;z-index:50;background:#0f5132;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s;font-family:Prompt,system-ui,sans-serif;text-align:center;padding:24px">
@@ -482,7 +482,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];S.pt={};fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='5.22-beta';const APPV='20261219145354';let updShown=false;
+const APPN='5.22-beta';const APPV='20261219145640';let updShown=false;
 try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
@@ -527,7 +527,7 @@ const HLAB=st=>{st=st||S;return st.holes==9?(HA(st)?'9 หลุมหลัง 
 function setNH(v){const was=HX();if(v==='9b'){S.holes=9;S.h0=9}else{S.holes=+v;S.h0=0}const a=HX();if(!a.includes(S.start||0))S.start=a[0];if(!a.includes(S.cur))S.cur=S.start||a[0];if(S.start===0)S.start=0;saveS();render()}
 const NHV=()=>S.holes==9?(HA()?'9b':'9'):'18';
 const recv=(h,si)=>{h=Math.max(0,Math.round(h));return Math.floor(h/18)+(si<=h%18?1:0)};
-const fmt=n=>n===0?'E':(n>0?'+'+n:''+n);
+const escP=t=>esc(t).replace(/\(([^()]{1,24})\)/g,'<span class="nw">($1)</span>');const fmt=n=>n===0?'E':(n>0?'+'+n:''+n);
 
 function stats(st){
   st=st||S;const hx=HX(st),res=st.players.map((p,i)=>{let g=0,par=0,net=0,pts=0,pl=0;
@@ -630,7 +630,7 @@ $('v-money').onclick=e=>{if(e.target.closest('#goh,#goh2'))show('play')};
 function rCourse(){
   $('v-course').innerHTML=`${WZ===1?wzBar(1):''}<div class="card"><h2>${WZ===1?'เลือกสนามของรอบนี้':'สนาม'}</h2>
   <label class="mute">ค้นหาสนาม (ไทยหรืออังกฤษ)</label><input id="cq" placeholder="เช่น เมืองเอก, water, ทบ" autocomplete="off"><div id="cres"></div>
-  <label class="mute">ชื่อสนาม</label><input id="course" value="${esc(S.course)}" placeholder="เช่น สนามประจำก๊วน"><p class="mute" style="margin:4px 0 0;font-size:14px">พิมพ์ชื่อเต็มตามป้ายสนาม เพื่อนจะค้นเจอทีหลัง</p>
+  <label class="mute">ชื่อสนาม</label><input id="course" value="${escP(S.course)}" placeholder="เช่น สนามประจำก๊วน"><p class="mute" style="margin:4px 0 0;font-size:14px">พิมพ์ชื่อเต็มตามป้ายสนาม เพื่อนจะค้นเจอทีหลัง</p>
   <label class="mute">วันที่</label><input id="date" type="date" value="${esc(S.date)}">${RO?'':`<label class="mute">เล่นกี่หลุม</label><div class="nhseg">${[['18','18 หลุม'],['9','9 แรก<small>'+(NN()?esc(NN()[0]):'1–9')+'</small>'],['9b','9 หลัง<small>'+(NN()?esc(NN()[1]):'10–18')+'</small>']].map(([v,t])=>`<button data-nh="${v}" class="${NHV()===v?'on':''}">${t}</button>`).join('')}</div>`}</div>
   <div id="nk"></div><div class="card" id="ck"></div>
   <div class="parsum" id="parsum"></div><div class="card" id="parcard"></div>
@@ -704,9 +704,9 @@ function newCourse(name,ok){if(!ok&&S.sc.some(r=>r&&r.some(v=>v!=null))){ask('�
   S.course=name;S.cid='';S.holes=S.holes||18;S.ps=Array(18).fill(false);saveS();render();setTimeout(()=>{const c=$('parcard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60);toast('ตั้งชื่อสนามแล้ว แตะ Par ทีละหลุม')}
 function cres(){const raw=(($('cq')||{}).value||'').trim(),q=norm(raw),e=$('cres');if(!e)return;if(!q){e.innerHTML='';return}
   const rk=c=>{const x=[norm(c.n).indexOf(q),norm(c.th).indexOf(q)].filter(v=>v>=0);return x.length?Math.min(...x):999},bn=c=>c.n.replace(/\s*\([^)]*\+[^)]*\)\s*$/,'');const W=allC0().filter(c=>norm(c.n+c.th+(c.a||'')).includes(q)).map((c,i)=>[rk(c),i,c]);const best={};W.forEach(x=>{const b=bn(x[2]);best[b]=Math.min(best[b]??999,x[0])});W.sort((x,y)=>best[bn(x[2])]-best[bn(y[2])]||bn(x[2]).localeCompare(bn(y[2]))||x[1]-y[1]);const L=W.map(x=>x[2]).slice(0,12);
-  e.innerHTML=L.length?L.map(c=>`<button class="sec" data-cid="${esc(c.id)}" style="width:100%;text-align:left;margin-top:6px;padding:8px 12px;line-height:1.3">${esc(c.n)}${c.th?`<br><small class="mute">${esc(c.th)}</small>`:''}${c.ok?' <small class="pos">✓ ยืนยันแล้ว</small>':''}</button>`).join('')+`<button class="wzs" data-newc="${esc(raw)}" style="margin:8px 0 4px">ไม่ใช่สนามที่หา? ตั้งสนาม "${esc(raw)}" เอง</button>`
+  e.innerHTML=L.length?L.map(c=>`<button class="sec" data-cid="${esc(c.id)}" style="width:100%;text-align:left;margin-top:6px;padding:8px 12px;line-height:1.3">${escP(c.n)}${c.th?`<br><small class="mute">${esc(c.th)}</small>`:''}${c.ok?' <small class="pos">✓ ยืนยันแล้ว</small>':''}</button>`).join('')+`<button class="wzs" data-newc="${esc(raw)}" style="margin:8px 0 4px">ไม่ใช่สนามที่หา? ตั้งสนาม "${esc(raw)}" เอง</button>`
   :`<div class="nf"><b>ไม่เจอในคลัง ไม่เป็นไร 🙂</b><p style="margin:4px 0 10px">ตั้งสนาม "${esc(raw)}" เองได้ใน 1 นาที แค่แตะ Par ทีละหลุม</p><button class="pri" data-newc="${esc(raw)}" style="width:100%;min-height:50px">ตั้งสนามนี้เอง ›</button></div>`}
-function pickCourse(id,ok,keep){if(!keep)delete S.nk;const c=allC().find(x=>x.id===id);if(!c)return;if(!ok&&S.sc.some(r=>r&&r.some(v=>v!=null))){ask('รอบนี้กรอกสกอร์ไปแล้ว ถ้าเปลี่ยนเป็น '+esc(c.n)+' Par จะเปลี่ยนและผล point จะคำนวณใหม่ เปลี่ยนสนามไหม?',()=>pickCourse(id,true));return}S.cid=id;S.course=c.n;S.holes=18;S.par=Array.from({length:18},(_,j)=>c.par[j]||4);S.si=Array.from({length:18},(_,j)=>c.si[j]||j+1);delete S.ps;saveS();render();toast('ใส่ Par ของ '+c.n+' แล้ว')}
+function pickCourse(id,ok,keep){if(!keep)delete S.nk;const c=allC().find(x=>x.id===id);if(!c)return;if(!ok&&S.sc.some(r=>r&&r.some(v=>v!=null))){ask('รอบนี้กรอกสกอร์ไปแล้ว ถ้าเปลี่ยนเป็น '+escP(c.n)+' Par จะเปลี่ยนและผล point จะคำนวณใหม่ เปลี่ยนสนามไหม?',()=>pickCourse(id,true));return}S.cid=id;S.course=c.n;S.holes=18;S.par=Array.from({length:18},(_,j)=>c.par[j]||4);S.si=Array.from({length:18},(_,j)=>c.si[j]||j+1);delete S.ps;saveS();render();toast('ใส่ Par ของ '+c.n+' แล้ว')}
 let ccOn=false;
 function watchCourses(){if(ccOn)return;ccOn=true;loadFB().then(()=>db.ref('courses').on('value',s=>{CC=s.val()||{};if(V==='course'){ckR();cres();cdelR();nkR()}},()=>{})).catch(()=>{ccOn=false})}
 function saveCourse(){const n=S.course.trim();if(!n){toast('ใส่ชื่อสนามก่อน');return}
@@ -728,7 +728,7 @@ function histCard(h){const hx=HX(h),P=h.players,ms=BON(h)?money(h).net:null,r=st
   const tbl=(ks,lab)=>`<div class="mini"><table><tr><th>หลุม</th>${ks.map(k=>`<th>${k+1}</th>`).join('')}<th>${lab}</th></tr><tr><td>Par</td>${ks.map(k=>`<td>${h.par[k]}</td>`).join('')}<td>${hsum(ks.map(k=>h.par[k]))}</td></tr>${P.map((p,i)=>`<tr><td>${short(p.n)}</td>${ks.map(k=>{const v=h.sc[i]&&h.sc[i][k];return `<td>${v==null?'':sym(v,h.par[k])}</td>`}).join('')}<td><b>${hsum(ks.map(k=>h.sc[i]&&h.sc[i][k]))||''}</b></td></tr>`).join('')}</table></div>`;
   const f=hx.filter(k=>k<9),bk=hx.filter(k=>k>=9);
   return `<button class="back" id="hvb" style="width:auto;margin:12px 0 10px">‹ ประวัติทั้งหมด</button>
-  <div class="card"><h2 style="margin-bottom:2px">${esc(h.course||'ไม่ระบุสนาม')}</h2><p class="mute" style="margin:0 0 10px">${esc(thD(h.date))} · ${HLAB(h)}</p>
+  <div class="card"><h2 style="margin-bottom:2px">${escP(h.course||'ไม่ระบุสนาม')}</h2><p class="mute" style="margin:0 0 10px">${esc(thD(h.date))} · ${HLAB(h)}</p>
   <div class="mini"><table><tr><th>ผู้เล่น</th><th>รวม</th><th>+/−</th>${ms?'<th>point</th>':''}</tr>${r.map((x,i)=>`<tr><td>${esc(x.n)}</td><td><b>${x.pl?x.g:'-'}</b></td><td>${x.pl?(x.toPar>0?'+':'')+x.toPar:'-'}</td>${ms?`<td class="${mcls(ms[i])}">${baht(ms[i])}</td>`:''}</tr>`).join('')}</table></div></div>
   <div class="card">${f.length?tbl(f,'OUT'):''}${bk.length?tbl(bk,'IN'):''}<div class="symleg">${sym(2,4)} อีเกิล ${sym(3,4)} เบอร์ดี้ ${sym(4,4)} พาร์ ${sym(5,4)} โบกี้</div></div>`}
 function exBtns(){return `<div class="btns" style="margin-top:10px"><button class="sec" data-ex="score">📸 ส่งรูปสกอร์</button>${BON(S)?'<button class="sec" data-ex="bet">💰 ส่งผลเดิมพัน</button>':''}</div>`}
@@ -739,7 +739,7 @@ function exM(){if(!exM.c)exM.c=document.createElement('canvas').getContext('2d')
 function exFit(c,t,mw){t=String(t==null?'':t);if(c.measureText(t).width<=mw)return t;let s=[...t];while(s.length&&c.measureText(s.join('')+'…').width>mw)s.pop();return s.join('')+'…'}
 function exWrap(c,t,mw,max){t=String(t||'').trim();const seg=(x,g)=>{try{return [...new Intl.Segmenter('th',{granularity:g}).segment(x)].map(z=>z.segment)}catch(e){return [...x]}};
   const out=[];let cur='';const push=()=>{if(cur.trim())out.push(cur.trim());cur=''};
-  for(const w of seg(t,'word')){if(c.measureText(cur+w).width<=mw){cur+=w;continue}
+  const tok=[];t.split(/(\([^()]{1,24}\))/).forEach((p,i)=>{if(i%2)tok.push(p);else if(p)tok.push(...seg(p,'word'))});for(const w of tok){if(c.measureText(cur+w).width<=mw){cur+=w;continue}
     if(cur.trim())push();if(c.measureText(w).width<=mw){cur=w.trimStart();continue}
     for(const g of seg(w,'grapheme')){if(c.measureText(cur+g).width>mw&&cur){push()}cur+=g}}
   push();if(!out.length)out.push('');if(max&&out.length>max){const k=out.slice(0,max);k[max-1]=exFit(c,out.slice(max-1).join(''),mw);return k}return out}
@@ -844,7 +844,7 @@ function exOpen(kind){const isS=kind==='score';const old=$('exo');if(old)old.rem
 function exDl(){if(!window.EXB)return;const a=document.createElement('a');a.href=URL.createObjectURL(window.EXB);a.download=window.EXN;document.body.appendChild(a);a.click();a.remove()}
 function rHist(){
   if(HV!=null&&H[HV]){$('v-hist').innerHTML=histCard(H[HV]);$('hvb').onclick=()=>{HV=null;rHist();scrollTo(0,0)};return}HV=null;
-  $('v-hist').innerHTML=(RR.length?`<div class="card"><h2>รอบออนไลน์</h2>${RR.slice(0,20).map(r=>`<div class="pl"><div class="nm">${esc(r.c||'ไม่ระบุสนาม')}<small>${esc(r.d||'')}${r.o?' · ผมสร้าง':''}</small></div><a class="sec" style="display:grid;place-items:center;min-height:44px;padding:0 14px;border-radius:12px;color:inherit;text-decoration:none" href="#e/${esc(r.v)}/${esc(r.e)}" onclick="setTimeout(()=>location.reload(),50)">เปิด</a><button class="sec" data-rd="${esc(r.v)}" style="margin-left:6px;padding:0 12px">ลบ</button></div>`).join('')}</div>`:'')+`<div class="card"><h2>รอบที่บันทึกไว้</h2>${H.length?'<p class="mute" style="margin-top:0;font-size:13px">แตะรอบเพื่อดูสกอร์การ์ด</p>'+H.map((h,k)=>{const r=stats(h).sort((a,b)=>a.g-b.g),ms=BON(h)?money(h).net:null;return `<div class="pl"><button class="nm hrow" data-hv="${k}">${esc(h.course||'ไม่ระบุสนาม')} <span class="mute">›</span><small>${esc(thD(h.date))}${h.holes==9?' · '+HLAB(h):''} · ${r.map(x=>esc(x.n)+' '+x.g).join(', ')}${ms?'<br>'+ms.map((v,i)=>esc(h.players[i].n)+' <span class="'+mcls(v)+'">'+baht(v)+'</span>').join(', '):''}</small></button><button class="sec" data-hd="${k}" aria-label="ลบ">ลบ</button></div>`}).join(''):'<p class="mute">ยังไม่มีรอบที่บันทึก กด "จบรอบ" ในหน้าอันดับเพื่อเก็บสกอร์ไว้ที่นี่</p>'}</div>`;
+  $('v-hist').innerHTML=(RR.length?`<div class="card"><h2>รอบออนไลน์</h2>${RR.slice(0,20).map(r=>`<div class="pl"><div class="nm">${escP(r.c||'ไม่ระบุสนาม')}<small>${esc(r.d||'')}${r.o?' · ผมสร้าง':''}</small></div><a class="sec" style="display:grid;place-items:center;min-height:44px;padding:0 14px;border-radius:12px;color:inherit;text-decoration:none" href="#e/${esc(r.v)}/${esc(r.e)}" onclick="setTimeout(()=>location.reload(),50)">เปิด</a><button class="sec" data-rd="${esc(r.v)}" style="margin-left:6px;padding:0 12px">ลบ</button></div>`).join('')}</div>`:'')+`<div class="card"><h2>รอบที่บันทึกไว้</h2>${H.length?'<p class="mute" style="margin-top:0;font-size:13px">แตะรอบเพื่อดูสกอร์การ์ด</p>'+H.map((h,k)=>{const r=stats(h).sort((a,b)=>a.g-b.g),ms=BON(h)?money(h).net:null;return `<div class="pl"><button class="nm hrow" data-hv="${k}">${escP(h.course||'ไม่ระบุสนาม')} <span class="mute">›</span><small>${esc(thD(h.date))}${h.holes==9?' · '+HLAB(h):''} · ${r.map(x=>esc(x.n)+' '+x.g).join(', ')}${ms?'<br>'+ms.map((v,i)=>esc(h.players[i].n)+' <span class="'+mcls(v)+'">'+baht(v)+'</span>').join(', '):''}</small></button><button class="sec" data-hd="${k}" aria-label="ลบ">ลบ</button></div>`}).join(''):'<p class="mute">ยังไม่มีรอบที่บันทึก กด "จบรอบ" ในหน้าอันดับเพื่อเก็บสกอร์ไว้ที่นี่</p>'}</div>`;
   document.querySelectorAll('[data-hv]').forEach(b=>b.onclick=()=>{HV=+b.dataset.hv;rHist();scrollTo(0,0)});
 }
 
@@ -861,7 +861,7 @@ function rWiz(){const e=$('v-wiz');
   if(WZ===3){e.innerHTML=wzBar(3)+`<div class="card"><h2>เล่นแบบไหน?</h2>${MODE==='edit'?'<p class="pos">รอบนี้ออนไลน์อยู่แล้ว เพื่อนในก๊วนดูและช่วยกรอกได้</p><button class="pri wbig" id="wzl">ถัดไป ›</button><button class="sec wbig" id="wzloc">เปลี่ยนเป็นเล่นในเครื่องนี้<small>ออกจากรอบออนไลน์ สนาม ผู้เล่น เดิมพัน ยังอยู่</small></button>':`<button class="pri wbig" id="wzl">เล่นในเครื่องนี้<small>คนเดียวกรอกสกอร์ให้ทุกคน</small></button><button class="sec wbig" id="wzo">สร้างรอบออนไลน์ ส่ง LINE<small>เพื่อนดูสด หรือช่วยกันกรอก</small></button>`}</div><div class="wzf"><button class="sec" id="wzb">‹ ย้อน</button><span></span></div><button class="wzs" id="wzs">ข้าม ไปกรอกสกอร์</button>`;return}
   const k=wzReady(),c=chk(),pr=S.players.flatMap((a,i)=>S.players.slice(i+1).map((b,x)=>pairOf(S,i,i+1+x))).filter(p=>p.d).length;
   e.innerHTML=wzBar(4)+`<div class="card rdy" style="margin-top:12px"><h2 style="font-size:24px">${k.req.length?'ยังไม่พร้อม':'✅ พร้อมเล่น'}</h2>
-  <ul><li><b>สนาม:</b> ${esc(S.course||'-')}${S.course?' · Par '+c.tot:''} · ${HLAB()}</li><li><b>ผู้เล่น ${S.players.length} คน:</b> ${S.players.map(p=>esc(p.n)).join(', ')}</li>
+  <ul><li><b>สนาม:</b> ${escP(S.course||'-')}${S.course?' · Par '+c.tot:''} · ${HLAB()}</li><li><b>ผู้เล่น ${S.players.length} คน:</b> ${S.players.map(p=>esc(p.n)).join(', ')}</li>
   <li><b>เดิมพัน:</b> ${BLAB(S.bet)?BLAB(S.bet)+' point':'ไม่มี'}</li><li><b>แต้มต่อ:</b> ${pr?pr+' คู่':'ไม่มี'}</li><li><b>โหมด:</b> ${MODE==='edit'?'ออนไลน์ (ส่งลิงก์แล้วจากปุ่มแชร์)':'เล่นในเครื่องนี้'}</li></ul>
   ${k.req.map(([t,st])=>`<p class="neg" style="margin:6px 0">✗ ${t} <button class="sec" data-wzgo="${st}" style="min-height:40px;padding:0 12px;margin-left:6px">แก้</button></p>`).join('')}
   ${k.warn.map(t=>`<div class="warn">${t}</div>`).join('')}
@@ -875,7 +875,7 @@ function wzAct(id){
   if(id==='wzo'){WZC=true;save('golfBeta.wzReady',true);createRound();return}
   if(id==='wzst'){WZ=null;save('golfBeta.wzDone',true);S.cur=HX().includes(S.start||0)?(S.start||0):HX()[0];saveS();show('play');return}}
 let V='play',HALF=null;
-function subT(){let d=S.date;try{d=new Date(S.date+'T00:00').toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short',year:'2-digit'})}catch(e){}$('cn').textContent=S.course||'ก๊วนเพื่อน';fitName();$('sub').textContent=d+(S.holes==9?' · '+(NN()?NN()[HA()?1:0]:(HA()?'9 หลัง':'9 แรก')):'');$('shdot').hidden=MODE==='local';const mb=$('mb');if(MODE==='local'){mb.hidden=true}else{mb.hidden=false;const k=MODE==='view'?'v':LOCKED?'l':'e';mb.className='mb mb-'+k;mb.innerHTML=(k==='v'?IC.eye+'ดูอย่างเดียว':k==='l'?IC.lock+'ล็อกแล้ว':IC.pen+'กรอกสกอร์')}}
+function subT(){let d=S.date;try{d=new Date(S.date+'T00:00').toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short',year:'2-digit'})}catch(e){}$('cn').innerHTML=escP(S.course||'ก๊วนเพื่อน');fitName();$('sub').textContent=d+(S.holes==9?' · '+(NN()?NN()[HA()?1:0]:(HA()?'9 หลัง':'9 แรก')):'');$('shdot').hidden=MODE==='local';const mb=$('mb');if(MODE==='local'){mb.hidden=true}else{mb.hidden=false;const k=MODE==='view'?'v':LOCKED?'l':'e';mb.className='mb mb-'+k;mb.innerHTML=(k==='v'?IC.eye+'ดูอย่างเดียว':k==='l'?IC.lock+'ล็อกแล้ว':IC.pen+'กรอกสกอร์')}}
 function render(){if(!HX().includes(S.cur))S.cur=HX()[0];subT();
   ({play:rPlay,board:rBoard,money:rMoney,set:rSet,hist:rHist,course:rCourse,people:rPeople,bet:rBet,wiz:rWiz})[V]();if((V==='people'||V==='board'||V==='bet')&&!WZ)$('v-'+V).insertAdjacentHTML('afterbegin',`<div class="tabs2"><button data-pt="board" class="${V==='board'?'on':''}">อันดับ</button><button data-pt="people" class="${V==='people'?'on':''}">ผู้เล่น</button><button data-pt="bet" class="${V==='bet'?'on':''}">เดิมพัน</button></div>`);if(V==='course'){ckR();watchCourses()}save(K,S)}
 function show(v,keep){if(RO&&v==='course')return;if(!keep)WZ=null;V=v;document.body.classList.toggle('fit',v==='play');document.documentElement.classList.toggle('fitr',v==='play');if(v==='play'){setVH();setTimeout(unsink,50)}for(const x of ['play','board','money','set','hist','course','people','bet','wiz']){$('v-'+x).hidden=x!==v;if(x!==v&&(x==='set'||x==='course'||x==='people'||x==='bet'||x==='wiz'))$('v-'+x).innerHTML=''}document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='hist'&&b.dataset.v==='set')||((v==='board'||v==='bet')&&b.dataset.v==='people')||(v==='wiz'&&WZ===3&&b.id==='sh')));render();scrollTo(0,0)}
@@ -1057,7 +1057,7 @@ async function delRound(v,online){const r=RR.find(x=>x.v===v);if(!r)return;
   RR=RR.filter(x=>x.v!==v);save(KR,RR);busy('');toast(online?'ลบรอบออนไลน์แล้ว':'ลบออกจากรายการแล้ว');
   if(RID&&RID.v===v){S.sc=[];S.pt={};fix();save(K,S);location.hash='';location.reload();return}render()}
 $('v-hist').onclick=e=>{const rd=e.target.closest('[data-rd]');if(rd){const r=RR.find(x=>x.v===rd.dataset.rd);if(!r)return;
-    $('dlg').innerHTML=`<div class="dlg"><div class="card"><h3>ลบรอบ ${esc(r.c||'')} ${esc(r.d||'')}</h3><p class="mute">"ลบจากรายการ" เอาออกจากเครื่องนี้เท่านั้น เพื่อนที่มีลิงก์ยังเปิดดูได้${r.o?' · "ลบออนไลน์ทิ้ง" ลบสกอร์บนเซิร์ฟเวอร์ ลิงก์ของรอบนี้จะใช้ไม่ได้อีก (ย้อนกลับไม่ได้)':''}</p>
+    $('dlg').innerHTML=`<div class="dlg"><div class="card"><h3>ลบรอบ ${escP(r.c||'')} ${esc(r.d||'')}</h3><p class="mute">"ลบจากรายการ" เอาออกจากเครื่องนี้เท่านั้น เพื่อนที่มีลิงก์ยังเปิดดูได้${r.o?' · "ลบออนไลน์ทิ้ง" ลบสกอร์บนเซิร์ฟเวอร์ ลิงก์ของรอบนี้จะใช้ไม่ได้อีก (ย้อนกลับไม่ได้)':''}</p>
     <div class="btns" style="flex-direction:column"><button class="sec" id="d1">ลบจากรายการ</button>${r.o?'<button class="sec" id="d2" style="color:var(--red)">ลบออนไลน์ทิ้งด้วย</button>':''}<button class="pri" id="no">ยกเลิก</button></div></div></div>`;
     $('no').onclick=()=>busy('');$('d1').onclick=()=>delRound(r.v,false);if(r.o)$('d2').onclick=()=>delRound(r.v,true);return}
   const b=e.target.closest('button');if(b&&b.dataset.hd!=null)ask('ลบรอบนี้จากประวัติ?',()=>{H.splice(+b.dataset.hd,1);save(KH,H);render()})};
