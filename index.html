@@ -305,7 +305,7 @@ nav button.on{color:var(--g);font-weight:600}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) nav button.on{color:var(--acc)}}
 .dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:20px;z-index:9}
 .dlg .card{max-width:380px;width:100%}
-</style>
+body.fit .pls .pl{align-items:center!important;padding:5px 0!important}body.fit .pls .ctl{align-self:center;height:min(84px,100%);align-items:stretch;gap:8px}body.fit .pls .ctl button,body.fit .pls .ctl .sc{height:auto!important;min-height:0!important;align-self:stretch;display:grid!important;place-items:center!important;padding:0!important}body.fit.many .pls .ctl button,body.fit.many .pls .ctl .sc{height:auto!important;min-height:0!important}body.fit.many .pls .pl{padding:3px 0!important}@media (max-height:760px){body.fit.many .pls .nm{display:flex;align-items:baseline;gap:8px;white-space:nowrap}body.fit.many .pls .nm small.tl{display:inline!important;margin:0!important;font-size:clamp(12px,1.7dvh,16px)!important;min-height:0!important;line-height:1.2!important;overflow:hidden;text-overflow:ellipsis}}</style>
 
 <div id="dlg"></div>
 <div id="rot">หมุนโทรศัพท์กลับเป็นแนวตั้ง<br>เพื่อใช้งานแอป</div>
@@ -482,7 +482,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];S.pt={};fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='5.25-beta';const APPV='20261219152759';let updShown=false;
+const APPN='5.25-beta';const APPV='20261219160608';let updShown=false;
 try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
