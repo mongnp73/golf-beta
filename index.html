@@ -482,7 +482,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];S.pt={};fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='5.24-beta';const APPV='20261219152602';let updShown=false;
+const APPN='5.24-beta';const APPV='20261219152632';let updShown=false;
 try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
@@ -646,17 +646,17 @@ ${WZ===2?betCards():''}${WZ===2?wzFoot(2):''}`;
 function PAIRS(){return `${S.players.flatMap((a,i)=>S.players.slice(i+1).map((b,k)=>{const j=i+1+k,p=pairOf(S,i,j),key=i+'-'+j;return `<div class="prow"><select data-pd="${key}"><option value="0"${p.d===0?' selected':''}>${esc(a.n)} – ${esc(b.n)} : ไม่ต่อ</option><option value="1"${p.d>0?' selected':''}>${esc(a.n)} ต่อให้ ${esc(b.n)}</option><option value="-1"${p.d<0?' selected':''}>${esc(b.n)} ต่อให้ ${esc(a.n)}</option></select>
     ${p.d?`<div class="pars" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['Par 3','Par 4','Par 5'].map((t,x)=>`<label>${t}<input data-pv="${key}" data-px="${x}" type="number" inputmode="decimal" min="0" step="0.5" value="${p.v[x]||''}" placeholder="0"></label>`).join('')}</div>`:''}</div>`})).join('')}`}
 function betCards(){return `<div class="card"><h2>กติกาเดิมพัน</h2>
-  <p class="mute" style="margin-top:0">ติ๊กได้มากกว่า 1 กติกา · แต่ละกติกาคิด point แยก แล้วรวมเป็นยอดสุทธิ</p><label class="chk"><input type="checkbox" id="bon"${S.bet.on?' checked':''}> <b>รายคู่ต่อหลุม</b> (Match play ทีละคู่)</label>
+  <p class="mute" style="margin-top:0">ติ๊กได้มากกว่า 1 กติกา · แต่ละกติกาคิด point แยก แล้วรวมเป็นยอดสุทธิ</p><label class="chk"><input type="checkbox" id="bon"${S.bet.on?' checked':''}> <b>🤝 รายคู่ต่อหลุม</b> (Match play ทีละคู่)</label>
   ${S.bet.on?`<div class="pars" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label>point/หลุม<input id="bamt" type="number" inputmode="numeric" min="0" step="10" value="${S.bet.amt}"></label>
   <label>เบอร์ดี้ ×<input id="bb" type="number" inputmode="numeric" min="1" value="${S.bet.b}"></label><label>อีเกิ้ล ×<input id="be" type="number" inputmode="numeric" min="1" value="${S.bet.e}"></label></div>
   <h3 class="subh">แต้มต่อรายคู่</h3><p class="mute" style="margin-top:0">หักสกอร์คนรับต่อทุกหลุมตามประเภทหลุม เช่น P4 = 2 คือหัก 2 สโตรกทุกหลุม Par 4 · ใส่ .5 = ห้ามเสมอ ถ้าเท่ากันคนให้ต่อแพ้</p>
   ${PAIRS()}`:''}<p class="mute">คนชนะหลุมได้ point จากคนแพ้ ถ้าคนชนะทำเบอร์ดี้หรืออีเกิ้ล (นับสโตรกจริง) จะได้ตามตัวคูณ</p></div>
-  <div class="card"><label class="chk"><input type="checkbox" id="skon"${S.bet.sk?' checked':''}> <b>Skins (สะสม)</b></label>
+  <div class="card"><label class="chk"><input type="checkbox" id="skon"${S.bet.sk?' checked':''}> <b>🎯 Skins (สะสม)</b></label>
   ${S.bet.sk?`<div class="pars" style="grid-template-columns:repeat(2,minmax(0,1fr))"><label>point/skin<input id="ska" type="number" inputmode="numeric" min="0" step="10" value="${S.bet.ska??S.bet.amt}"></label></div>
   <label class="chk" style="margin-top:10px"><input type="checkbox" id="skh"${S.bet.skh?' checked':''}> มีแต้มต่อ (ฝีมือไม่เท่ากัน)</label>
   ${S.bet.skh?`<p class="mute" style="margin:4px 0">ใส่จำนวนสโตรกที่หักให้แต่ละคน ตามประเภทหลุม · มือดีสุดใส่ 0 · ใส่ .5 = ถ้าเท่ากันคนรับต่อแพ้</p><div class="skhr skhh"><span></span><i>Par 3</i><i>Par 4</i><i>Par 5</i></div>${S.players.map((p,i)=>{const a=(S.bet.skv||{})[p.id]||[];return `<div class="skhr"><span>${esc(p.n)}</span>${['P3','P4','P5'].map((t,x)=>`<label><input aria-label="${esc(p.n)} ${t}" data-skv="${i}" data-sx="${x}" type="number" inputmode="decimal" min="0" step="0.5" value="${a[x]||''}" placeholder="0"></label>`).join('')}</div>`}).join('')}`:''}`:''}
   <p class="mute">แต่ละหลุม คนที่สกอร์ต่ำสุด<b>คนเดียว</b> ได้ 1 skin (ได้ point/skin จากทุกคน) · ถ้าเสมอ skin ทบไปหลุมถัดไป · ไม่ใช้ตัวคูณ${S.bet.skh?' · สกอร์หักแต้มต่อก่อนเทียบ':' · ไม่ใช้แต้มต่อรายคู่'}</p></div>
-  <div class="card"><label class="chk"><input type="checkbox" id="tmon"${S.bet.tm?' checked':''}> <b>ทีม (Best ball)</b></label>
+  <div class="card"><label class="chk"><input type="checkbox" id="tmon"${S.bet.tm?' checked':''}> <b>👥 ทีม (Best ball)</b></label>
   ${S.bet.tm?`<div class="pars" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label>point/หลุม<input id="tma" type="number" inputmode="numeric" min="0" step="10" value="${S.bet.tma??S.bet.amt}"></label>
   <label>เบอร์ดี้ ×<input id="tbb" type="number" inputmode="numeric" min="1" value="${S.bet.tmb??S.bet.b}"></label><label>อีเกิ้ล ×<input id="tbe" type="number" inputmode="numeric" min="1" value="${S.bet.tme??S.bet.e}"></label>
   <label style="grid-column:1/-1">นับ<select id="tb2"><option value="0"${S.bet.tb2?'':' selected'}>Best 1</option><option value="1"${S.bet.tb2?' selected':''}>Best 1 + Best 2</option></select></label></div>
@@ -664,7 +664,7 @@ function betCards(){return `<div class="card"><h2>กติกาเดิมพ
   <p class="mute" style="margin:8px 0 4px">แตะเลือกทีมของแต่ละคน (1 คน vs ที่เหลือ = รุม) · ตั้งชื่อทีมได้ เช่น ชื่อหน่วยงาน</p>
   ${S.players.map((p,i)=>{const a=(S.bet.tA||[]).includes(p.id);return `<div class="tmrow"><span>${esc(p.n)}</span><div class="tmseg"><button data-tm="${i}" data-t="A" class="${a?'on':''}">A</button><button data-tm="${i}" data-t="B" class="${a?'':'on'}">B</button></div></div>`}).join('')}`:''}
   <p class="mute">ทุกหลุม เทียบสกอร์ดีที่สุดของแต่ละทีม (Best 1) ทีมที่ต่ำกว่าได้ 1 แต้ม · เลือก Best 1 + Best 2 จะเทียบสกอร์ดีอันดับ 2 อีก 1 แต้ม (ชนะ 1 แพ้ 1 = เสมอ) · ถ้าลูกที่ชนะเป็นเบอร์ดี้/อีเกิ้ล ได้ตามตัวคูณ · ทีมที่แพ้ ➜ ทีมที่ชนะ แล้วหารเฉลี่ยตามจำนวนคนในทีม · Best 2 ใช้ได้เมื่อทั้งสองทีมมี 2 คนขึ้นไป</p></div>
-  <div class="card"><label class="chk"><input type="checkbox" id="olon"${S.bet.ol?' checked':''}> <b>โอลิมปิก (นับพัต)</b></label>
+  <div class="card"><label class="chk"><input type="checkbox" id="olon"${S.bet.ol?' checked':''}> <b>🏅 โอลิมปิก (นับพัต)</b></label>
   ${S.bet.ol?`<div class="pars" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><label>point/หลุม<input id="ola" type="number" inputmode="numeric" min="0" step="10" value="${S.bet.ola??S.bet.amt}"></label></div>`:''}
   <p class="mute">นับเฉพาะพัตบนกรีน · จับคู่ทุกคู่ ใครพัตน้อยกว่าได้ point จากอีกคน · ชิพ/พัตลงจากนอกกรีน = 0 พัต · เท่ากันไม่ได้เสีย · ได้ OK นับ +1 พัต${S.bet.ol?' · กรอกพัต: หน้ากรอกสกอร์ › ปุ่ม <b>พัต ⛳</b>':''}</p></div>
 `}
