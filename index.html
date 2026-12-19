@@ -71,7 +71,7 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{border:2px solid #8
 html.fitr{overflow:hidden;height:100%;background:var(--g)}body.fit{height:var(--vh,100dvh)!important;max-height:var(--vh,100dvh)}
 .bsum{display:flex;align-items:center;justify-content:space-between;gap:10px}.bsum>div{min-width:0}.bsum small{display:block;color:var(--mute);font-size:14px;line-height:1.4}.bsum button{flex:none;width:auto;padding:0 14px;min-height:44px}
 .nkc h3{margin:10px 0 6px;font-size:16px}.nkrow{display:grid;grid-template-columns:1fr;gap:8px}.nkrow button{min-height:56px;border-radius:12px;border:0;background:var(--g2);font-size:19px;font-weight:700;color:var(--g);text-align:center;padding:6px 14px;line-height:1.25}.nkrow button.on{background:var(--g);color:#fff}.nkt{margin:10px 0 0;font-size:14px;color:#3d4a43}
-.nw{white-space:nowrap}.exr{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:10px 0 6px}.exb{min-height:46px;padding:0 8px;border-radius:12px;background:#fff;color:var(--g);border:1.5px solid #9fc2ad;font-size:16px;font-weight:600;white-space:nowrap}.exb:active{background:var(--g2)}</style>
+.nw{white-space:nowrap}.exr{display:flex;justify-content:flex-end;gap:8px;margin:8px 0 2px}.exb{min-height:34px;height:34px;padding:0 12px;border-radius:17px;background:transparent;color:var(--g);border:1px solid #b9cfc1;font-size:14px;font-weight:500;white-space:nowrap;width:auto;flex:0 0 auto}.exb:active{background:var(--g2)}</style>
 </head>
 <body><div style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nb,62px) + 4px);z-index:99;background:#e8730c;color:#fff;font:700 12px sans-serif;padding:3px 8px;border-radius:999px;pointer-events:none;opacity:.92">🧪 BETA ทดสอบ</div>
 <div id="splash" style="position:fixed;inset:0;z-index:50;background:#0f5132;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s;font-family:Prompt,system-ui,sans-serif;text-align:center;padding:24px">
@@ -482,7 +482,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];S.pt={};fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='5.22-beta';const APPV='20261219150204';let updShown=false;
+const APPN='5.22-beta';const APPV='20261219150634';let updShown=false;
 try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
