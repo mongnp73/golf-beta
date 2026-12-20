@@ -479,6 +479,16 @@ function qrDlg(k){k=k||'e';const E=editLink(),W=viewLink(),isE=k==='e',u=isE?E:W
   <div class="btns"><button class="sec" id="qb">กลับ</button><button class="pri" id="qx">ปิด</button></div></div></div>`;
   $('dlg').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>qrDlg(b.dataset.q));
   $('qb').onclick=shareDlg;$('qx').onclick=()=>busy('')}
+function invDlg(){const u=base().replace(/index\.html$/,''),sz=Math.min(250,innerWidth-110),txt='มาใช้แอปสกอร์กอล์ฟกับเพื่อน เปิดลิงก์นี้แล้วติดตั้งได้เลย';
+  $('dlg').innerHTML=`<div class="dlg"><div class="card" style="text-align:center">
+  <h3 style="margin:0 0 2px">📲 ชวนเพื่อนใช้แอป</h3>
+  <div class="mute" style="font-size:14px;margin-bottom:10px">ให้เพื่อนสแกนด้วยกล้องมือถือ</div>
+  <div style="display:flex;justify-content:center;border:3px solid var(--g);border-radius:16px;padding:8px;box-sizing:border-box;background:#fff">${qrSvg(u,sz)}</div>
+  <div class="mute" style="font-size:13px;line-height:1.5;margin:10px 0">iPhone: เปิดใน Safari ➜ กดแชร์ ➜ เพิ่มไปยังหน้าจอโฮม<br>Android: กด ติดตั้งแอป</div>
+  <a class="line ib" target="_blank" rel="noopener" href="https://line.me/R/msg/text/?${encodeURIComponent(txt+'\n'+u)}">ส่งลิงก์เข้า LINE</a>
+  <div class="lnk" style="margin-top:8px"><input readonly value="${esc(u)}"><button class="sec" data-cp="${esc(u)}">คัดลอก</button></div>
+  <div class="btns"><button class="pri" id="ix">ปิด</button></div></div></div>`;
+  $('dlg').querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copyTxt(b.dataset.cp));$('ix').onclick=()=>busy('')}
 function shareDlg(){
   if(MODE==='local'){$('dlg').innerHTML=`<div class="dlg"><div class="card"><h3>ส่งสกอร์ให้เพื่อนดูสด</h3><p class="mute">สร้างรอบออนไลน์จากผู้เล่น สนาม และเดิมพันที่ตั้งไว้ตอนนี้ แล้วได้ 2 ลิงก์: ลิงก์กรอก (ช่วยกันกรอกสกอร์) และลิงก์ดูอย่างเดียว</p><div class="btns"><button class="sec" id="no">ยกเลิก</button><button class="pri" id="mk">สร้างรอบออนไลน์</button></div></div></div>`;
     $('no').onclick=()=>busy('');$('mk').onclick=createRound;return}
@@ -498,7 +508,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];S.pt={};fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='5.29-beta';const APPV='20261220150228';let updShown=false;
+const APPN='5.29-beta';const APPV='20261220150824';let updShown=false;
 try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
@@ -687,7 +697,7 @@ function betCards(){return `<div class="card"><h2>กติกาเดิมพ
 function rBet(){$('v-bet').innerHTML=betCards();if(RO)document.querySelectorAll('#v-bet input,#v-bet select,#v-bet [data-tm]').forEach(x=>x.disabled=true)}
 function rSet(){
   const row=(id,ic,t,sub,cls)=>`<button class="mrow ${cls||''}" id="${id}"><i>${ic}</i><span>${t}${sub?`<small>${sub}</small>`:''}</span><b>›</b></button>`;
-  $('v-set').innerHTML=`<div class="card vcard"><div class="vrow"><div><div class="mute" style="font-size:13px">เวอร์ชันแอป</div><button id="apn" style="all:unset;font-size:22px;font-weight:700;cursor:default">${APPN}</button>${DEV()?'<span style="font-size:12px;margin-left:6px">🔧</span>':''}</div><button class="sec" id="vchk">ตรวจสอบอัปเดต</button></div><div id="vres" class="vres" hidden></div></div>
+  $('v-set').innerHTML=`<div class="card vcard"><div class="vrow"><div><div class="mute" style="font-size:13px">เวอร์ชันแอป</div><button id="apn" style="all:unset;font-size:22px;font-weight:700;cursor:default">${APPN}</button>${DEV()?'<span style="font-size:12px;margin-left:6px">🔧</span>':''}<div style="margin-top:8px"><button class="exb" id="inv">📲 ชวนเพื่อนใช้แอป</button></div></div><button class="sec" id="vchk">ตรวจสอบอัปเดต</button></div><div id="vres" class="vres" hidden></div></div>
   ${MODE==='edit'?'<p class="mute" style="margin:12px 4px 0;font-size:13px">อยู่ในรอบออนไลน์ ทุกเครื่องจะเห็นการแก้ · จะเริ่มรอบใหม่ให้กดปุ่มแชร์ → ออกจากรอบนี้</p>':''}
   <div class="card mlist">${RO?'':row('wzgo','🪄','ตั้งค่ารอบใหม่ทีละขั้น','สนาม › ผู้เล่น › แชร์')}${RO||MODE==='edit'?'':row('newr','🔄','เริ่มรอบใหม่','ล้างสกอร์ ผู้เล่นและเดิมพันอยู่ครบ')}${row('goh','📋','ประวัติรอบที่ผ่านมา','')}${row('bkp','💾','สำรอง / ย้ายข้อมูล','ส่งออก-นำเข้า ประวัติและก๊วน')}${row('sts','📊','สถิติการใช้งาน','แอปถูกใช้กี่เครื่อง ออกรอบกี่รอบ')}${row('fbk','💬','ส่งความเห็นถึงผู้พัฒนา','ติชม แจ้งปัญหา ขอสนาม ส่งทางอีเมล')}</div>
   ${STANDALONE()?'':`<div class="card mlist">${row('inst','📲','ติดตั้งเป็นแอป','เปิดจากไอคอน เต็มจอทุกครั้ง')}${row('fs','⛶','เต็มจอ / ออกจากเต็มจอ','')}</div>`}
@@ -1038,6 +1048,7 @@ var H_onclick=e=>{const ml=e.target.closest('#mail');if(ml){e.preventDefault();l
   else if(b.id==='addp'&&S.players.length<6){commitNames();S.players.push({n:'ผู้เล่น '+(S.players.length+1),h:0});fix();saveS();render()}
   else if(b.id==='savec')saveCourse();
   else if(b.id==='vchk')manUpd();
+  else if(b.id==='inv')invDlg();
   else if(b.dataset.nh){setNH(b.dataset.nh)}
   else if(b.id==='rsta')resetAll();
   else if(b.id==='bkp')bkDlg();
