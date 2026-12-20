@@ -489,7 +489,7 @@ function shareDlg(){
   <div class="lnk"><input readonly value="${esc(E)}"><button class="sec" data-cp="${esc(E)}">คัดลอก</button></div>${line('ลิงก์กรอกสกอร์ '+t,E,IC.pen,'ส่งลิงก์กรอกเข้า LINE')}</div>
   <div class="lb-box lb-v"><div class="lb-h">${IC.eye}<div><b>ลิงก์ดูอย่างเดียว</b><small>ดูได้ แก้ไม่ได้ · ส่งใครก็ได้</small></div></div>
   <div class="lnk"><input readonly value="${esc(W)}"><button class="sec" data-cp="${esc(W)}">คัดลอก</button></div>${line('ดูสกอร์สด '+t,W,IC.eye,'ส่งลิงก์ดูเข้า LINE')}</div>
-  <button class="pri ib" id="qrb" style="margin:0 0 10px">📱 แสดง QR ให้สแกน</button><div class="mg-h">จัดการรอบ</div>
+  <div class="exr" style="margin:2px 0 10px"><button class="exb" id="qrb">📱 แสดง QR ให้สแกน</button></div><div class="mg-h">จัดการรอบ</div>
   ${OWNER?`<button class="sec ib" id="lk">${IC.lock}${LOCKED?'ปลดล็อกรอบ':'ล็อกรอบ (ห้ามแก้สกอร์)'}</button>`:''}
   <div class="btns"><button class="sec ib" id="ex">${IC.out}ออกจากรอบนี้</button><button class="pri" id="no">ปิด</button></div></div></div>`;
   $('dlg').querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copyTxt(b.dataset.cp));
@@ -498,7 +498,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];S.pt={};fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='5.27-beta';const APPV='20261220144915';let updShown=false;
+const APPN='5.27-beta';const APPV='20261220145222';let updShown=false;
 try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
