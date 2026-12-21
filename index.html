@@ -508,7 +508,7 @@ function shareDlg(){
   $('ex').onclick=()=>ask('ออกจากรอบนี้แล้วล้างสกอร์ในเครื่อง เพื่อเริ่มรอบใหม่? (ผู้เล่น สนาม เดิมพัน ยังอยู่ · รอบออนไลน์เดิมยังเปิดดูได้จากลิงก์เดิมหรือแท็บประวัติ)',()=>{S.sc=[];S.pt={};fix();S.cur=0;S.date=today();save(K,S);location.hash='';location.reload()});
   if(OWNER)$('lk').onclick=()=>db.ref('rounds/'+RID.v+'/locked').set(!LOCKED).then(()=>{busy('');toast(LOCKED?'ล็อกรอบแล้ว':'ปลดล็อกแล้ว')},werr)}
 // ---------- update check ----------
-const APPN='5.31-beta';const APPV='20261221010859';let updShown=false;
+const APPN='5.31-beta';const APPV='20261221015051';let updShown=false;
 try{document.getElementById('hlpv').textContent='v'+APPN.replace('-beta','β')}catch(e){}
 function checkUpd(){if(location.protocol!=='https:'||updShown)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===APPV||updShown)return;updShown=true;
   const d=document.createElement('div');d.className='ibar';d.id='ib-upd';d.innerHTML='<span>มีเวอร์ชันใหม่ของแอป'+(j.n?' '+j.n:'')+'</span><button class="go">อัปเดต</button><button class="x" aria-label="ปิด">×</button>';document.body.appendChild(d);
@@ -603,7 +603,7 @@ function sym(v,par){const d=v-par,T=(c)=>`<span class="sy sy-t"><svg viewBox="0 
 function badge(s,par){if(s==null)return 'e';const d=s-par;return d<=-2?'b-eagle':d===-1?'b-birdie':d===0?'b-par':d===1?'b-bogey':'b-dbl'}
 
 let PV='in';
-function rPlay(){
+function rPlay(){if(rPlay.lc!==S.cur){if(rPlay.lc!==undefined)PM=0;rPlay.lc=S.cur}
   const j=S.cur,res=stats(),M=money(),P=S.players,n=NH();document.body.classList.toggle('many',P.length>=5);
   const short=t=>{let g;try{g=[...new Intl.Segmenter('th',{granularity:'grapheme'}).segment(t)].map(x=>x.segment)}catch(e){g=[...t]}return esc(g.length>5?g.slice(0,3).join('')+'…'+g[g.length-1]:t)};
   const sum=a=>a.reduce((x,y)=>x+(y||0),0),filled=k=>P.every((p,i)=>S.sc[i][k]!=null),some=k=>P.some((p,i)=>S.sc[i][k]!=null);
